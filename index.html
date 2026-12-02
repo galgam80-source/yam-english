@@ -34,7 +34,8 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .btn{border:0;border-radius:18px;padding:12px 18px;font:inherit;font-size:1.05rem;font-weight:600;background:var(--foam);color:var(--deep);box-shadow:0 4px 0 rgba(0,0,0,.15)}
 .btn:active{transform:translateY(2px)}
 .btn.skip{background:#e9dcc0;color:#6b5d36}
-.mic.ready{box-shadow:0 6px 0 #c24a38,0 0 0 8px rgba(46,158,107,.35)}
+.mic.ready{box-shadow:0 6px 0 #c24a38,0 0 0 8px rgba(46,158,107,.45);animation:nudge 1.1s infinite}
+@keyframes nudge{50%{transform:scale(1.13)}}
 .mic{width:96px;height:96px;border-radius:50%;background:var(--coral);color:#fff;font-size:2.6rem;border:0;box-shadow:0 6px 0 #c24a38;display:block;margin:10px auto}
 .mic.on{animation:pulse 1s infinite;background:var(--kelp);box-shadow:0 6px 0 #1f7a50}
 @keyframes pulse{50%{transform:scale(1.1)}}
@@ -64,7 +65,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="2.1";
+const VERSION="2.2";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -249,15 +250,7 @@ function listenOnce(cb){
   timer=setTimeout(()=>{log('watchdog');try{r.abort();}catch(x){}if(last&&last.length)fin({alts:last});else fin({error:'no-speech'});},7000);
   try{r.start();}catch(e){log('start-fail',{m:String(e)});fin({error:'start'});}
 }
-/* מקשיבים בסבלנות: אם לא נשמע כלום, פותחים שוב בשקט עד 9 שניות בסך הכול */
-function listen(cb){
-  const t0=Date.now();
-  const go=()=>listenOnce(r=>{
-    if(r.error==='no-speech'&&Date.now()-t0<9000){log('silent-restart');setTimeout(go,150);return;}
-    listening=false;cb(r);
-  });
-  go();
-}
+function listen(cb){listenOnce(r=>{listening=false;cb(r);});}
 const clean=t=>t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
 const stem=t=>t.replace(/s$/,'');
 function lev(a,b){
@@ -367,7 +360,7 @@ function micWord(){
   if(listening)return;
   const w=L.queue[0],mic=document.getElementById('mic'),fb=document.getElementById('fb');
   if(!mic)return;
-  speechSynthesis.cancel();mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
+  speechSynthesis.cancel();mic.classList.remove('ready');mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
   log('word-listen',{w:w.w,att:L.att});
   const same=()=>document.getElementById('mic')===mic;
   listen(async r=>{
@@ -378,9 +371,9 @@ function micWord(){
       document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
       if(isPerm(r)){fb.textContent=micMsg(r);return;}
       L.att++;if(L.att>=3)return giveUpWord(w);
-      fb.textContent='TRY AGAIN 🔁 נסי שוב';
+      fb.textContent='TRY AGAIN 🔁 לחצי על המיקרופון ונסי שוב';
       await speak('Try again');
-      if(same())micWord();
+      if(same())mic.classList.add('ready');
       return;
     }
     document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
@@ -389,10 +382,10 @@ function micWord(){
     L.att++;
     fb.className='fb bad';
     if(L.att>=3)return giveUpWord(w);
-    fb.textContent='TRY AGAIN 🔁 נסי שוב';
+    fb.textContent='TRY AGAIN 🔁 לחצי על המיקרופון ונסי שוב';
     document.getElementById('syl').textContent=w.syl;
     await speak(w.w);await wait(300);await speak(w.w,0.45);await wait(200);await speak('Try again');
-    if(same())micWord();
+    if(same())mic.classList.add('ready');
   });
 }
 async function wordOk(){
@@ -451,8 +444,8 @@ function micSay(){
   if(listening)return;
   const s=L.lesson.sentences[L.si],mic=document.getElementById('mic'),fb=document.getElementById('fb');
   if(!mic)return;
-  const si=L.si,again=()=>{if(L.si===si&&document.getElementById('mic'))micSay();};
-  speechSynthesis.cancel();mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
+  const si=L.si,again=()=>{const m=document.getElementById('mic');if(L.si===si&&m)m.classList.add('ready');};
+  speechSynthesis.cancel();mic.classList.remove('ready');mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
   log('say-listen',{s:s.s.join(' '),focus:L.focus,att:L.satt});
   listen(async r=>{
     mic.classList.remove('on');
@@ -463,7 +456,7 @@ function micSay(){
       if(isPerm(r)){fb.textContent=micMsg(r);return;}
       L.satt++;
       if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
-      fb.textContent='TRY AGAIN 🔁 נסי שוב';
+      fb.textContent='TRY AGAIN 🔁 לחצי על המיקרופון ונסי שוב';
       await speak('Try again');again();
       return;
     }
@@ -474,7 +467,7 @@ function micSay(){
     L.satt++;L.miss=miss;
     if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
     L.focus=null;
-    drawSay('TRY AGAIN 🔁 נסי שוב את כל המשפט. המילה האדומה לא יצאה','bad');
+    drawSay('TRY AGAIN 🔁 לחצי על המיקרופון ואמרי שוב את כל המשפט. המילה האדומה לא יצאה','bad');
     const full=s.s.join(' ');
     await speak(full);await wait(300);await speak(full,0.55);await wait(200);await speak('Try again');again();
   });
