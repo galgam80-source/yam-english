@@ -68,7 +68,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="5.1";
+const VERSION="5.2";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -450,13 +450,13 @@ function migrateW(){
     saveW(W);localStorage.setItem('yam_w_mig','1');
   }catch(e){}
 }
-const TR={i:"אַיי",like:"לַיְיק",apples:"אֶ-פְּלז",bananas:"בָּ-נֶ-נֶז",it:"אִט",is:"אִיז",red:"רֶד",blue:"בְּלוּ",see:"סִי",a:"אֶ",cat:"קֶט",dog:"דּוֹג",cats:"קֶטְס",dogs:"דּוֹגְז",
- mom:"מָם",dad:"דֶּד",my:"מַיי",love:"לַב",have:"הֶב",hand:"הֶנְד",nose:"נוֹז",mouth:"מַאוּת׳",this:"דִּס",book:"בּוּק",pen:"פֶּן",bag:"בֶּג",
- one:"וָאן",two:"טוּ",three:"ת׳רִי",four:"פוֹר",can:"קֶן",run:"רָאן",jump:"גָ׳מְפּ",eat:"אִיט",am:"אֶם",happy:"הֶ-פִּי",sad:"סֶד",hungry:"הָנְ-גְרִי",
- want:"וָנְט",milk:"מִילְק",cake:"קֵיְק",bread:"בְּרֶד",green:"גְּרִין",yellow:"יֶ-לוֹ",black:"בְּלֶק",white:"וַיְיט",bird:"בֶּרְד",fish:"פִישׁ",big:"בִּג",small:"סְמוֹל",
- sister:"סִס-טֶר",brother:"בְּרָא-דֶר",baby:"בֵּי-בִּי",grandma:"גְרֶנְ-מָה",eyes:"אַיְיז",ears:"אִירְז",feet:"פִיט",head:"הֶד",
- teacher:"טִי-צ׳ֶר",chair:"צ׳ֶר",desk:"דֶסְק",school:"סְקוּל",five:"פַיְיב",six:"סִיקְס",seven:"סֶ-בֶן",eight:"אֵיט",sit:"סִט",sing:"סִינְג",dance:"דֶנְס",play:"פְּלֵי",
- tired:"טַיְירְד",angry:"אֶנְ-גְרִי",scared:"סְקֶרְד",cold:"קוֹלְד"};
+const TR={i:"אַיי",like:"לַיְיק",apples:"אֶ-פְּלז",bananas:"בָּ-נֶ-נֶז",it:"אִט",is:"אִיז",red:"רֶד",blue:"בְּלוּ",see:"סִי",a:"אֶ",cat:"קֶט",dog:"דּוֹג",cats:"קֶטס",dogs:"דּוֹגז",
+ mom:"מָם",dad:"דֶּד",my:"מַיי",love:"לַב",have:"הֶב",hand:"הֶנד",nose:"נוֹז",mouth:"מַאוּת׳",this:"דִּס",book:"בּוּק",pen:"פֶּן",bag:"בֶּג",
+ one:"וָאן",two:"טוּ",three:"ת׳רִי",four:"פוֹר",can:"קֶן",run:"רָאן",jump:"גָ׳מפּ",eat:"אִיט",am:"אֶם",happy:"הֶ-פִּי",sad:"סֶד",hungry:"הָנְ-גְרִי",
+ want:"וָנט",milk:"מִילק",cake:"קֵיק",bread:"בְּרֶד",green:"גְּרִין",yellow:"יֶ-לוֹ",black:"בְּלֶק",white:"וַיְיט",bird:"בֶּרד",fish:"פִישׁ",big:"בִּג",small:"סְמוֹל",
+ sister:"סִס-טֶר",brother:"בְּרָא-דֶר",baby:"בֵּי-בִּי",grandma:"גְרֶנְ-מָה",eyes:"אַיְיז",ears:"אִירז",feet:"פִיט",head:"הֶד",
+ teacher:"טִי-צ׳ֶר",chair:"צ׳ֶר",desk:"דֶסק",school:"סְקוּל",five:"פַיְיב",six:"סִיקס",seven:"סֶ-בֶן",eight:"אֵיט",sit:"סִט",sing:"סִינג",dance:"דֶנס",play:"פְּלֵי",
+ tired:"טַיְירד",angry:"אֶנְ-גְרִי",scared:"סְקֶרד",cold:"קוֹלד"};
 function lvl(){try{return localStorage.getItem('yam_lvl')||'1';}catch(e){return'1';}}
 function trh(w){return TR[w.toLowerCase()]||w;}
 function tr(w){return trh(w).replace(/-/g,'');}
