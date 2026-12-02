@@ -64,7 +64,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="1.8";
+const VERSION="1.9";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -449,23 +449,15 @@ function micSay(){
       return;
     }
     document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
-    if(L.focus){
-      if(wordHeard(L.focus,r.alts)){L.focus=null;L.miss=[];drawSay('יפה! עכשיו את כל המשפט','ok');await speak(s.s.join(' '));await wait(300);again();}
-      else{
-        L.satt++;
-        if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
-        drawSay('TRY AGAIN 🔁 נסי שוב','bad');await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');again();
-      }
-      return;
-    }
     const miss=missing(s.s,r.alts);
     if(!miss.length){log('say-ok');return sayOk();}
     log('say-miss',{miss,heard:r.alts[0]});
     L.satt++;L.miss=miss;
     if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
-    L.focus=miss[0];
-    drawSay('TRY AGAIN 🔁 המילה האדומה לא יצאה','bad');
-    await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');again();
+    L.focus=null;
+    drawSay('TRY AGAIN 🔁 נסי שוב את כל המשפט. המילה האדומה לא יצאה','bad');
+    const full=s.s.join(' ');
+    await speak(full);await wait(300);await speak(full,0.55);await wait(200);await speak('Try again');again();
   });
 }
 async function sayOk(){
