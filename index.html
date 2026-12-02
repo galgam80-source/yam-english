@@ -65,7 +65,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="3.1";
+const VERSION="4.0";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -146,7 +146,95 @@ const LESSONS=[
    {w:"hungry",he:"רְעֵבָה",pic:"😋",syl:"hun-gry"}],
   sentences:[{s:["I","am","happy"],he:"אֲנִי שְׂמֵחָה",pic:"🙋😊"},
              {s:["I","am","sad"],he:"אֲנִי עֲצוּבָה",pic:"🙋😢"},
-             {s:["I","am","hungry"],he:"אֲנִי רְעֵבָה",pic:"🙋😋"}]}
+             {s:["I","am","hungry"],he:"אֲנִי רְעֵבָה",pic:"🙋😋"}]},
+ {title:"אוֹכֶל ב׳",icon:"🥛",
+  words:[
+   {w:"want",he:"רוֹצָה",pic:"🙏",syl:"want"},
+   {w:"milk",he:"חָלָב",pic:"🥛",syl:"milk"},
+   {w:"cake",he:"עוּגָה",pic:"🍰",syl:"cake"},
+   {w:"bread",he:"לֶחֶם",pic:"🍞",syl:"bread"}],
+  sentences:[{s:["I", "want", "milk"],he:"אֲנִי רוֹצָה חָלָב",pic:"🙋🙏🥛"},
+             {s:["I", "want", "cake"],he:"אֲנִי רוֹצָה עוּגָה",pic:"🙋🙏🍰"},
+             {s:["I", "want", "bread"],he:"אֲנִי רוֹצָה לֶחֶם",pic:"🙋🙏🍞"}]},
+ {title:"צְבָעִים ב׳",icon:"🌈",
+  words:[
+   {w:"green",he:"יָרֹק",pic:"🟢",syl:"green"},
+   {w:"yellow",he:"צָהֹב",pic:"🟡",syl:"yel-low"},
+   {w:"black",he:"שָׁחֹר",pic:"⚫",syl:"black"},
+   {w:"white",he:"לָבָן",pic:"⚪",syl:"white"}],
+  sentences:[{s:["It", "is", "green"],he:"זֶה יָרֹק",pic:"👉🟢"},
+             {s:["It", "is", "yellow"],he:"זֶה צָהֹב",pic:"👉🟡"},
+             {s:["It", "is", "black"],he:"זֶה שָׁחֹר",pic:"👉⚫"},
+             {s:["It", "is", "white"],he:"זֶה לָבָן",pic:"👉⚪"}]},
+ {title:"חַיּוֹת ב׳",icon:"🐦",
+  words:[
+   {w:"bird",he:"צִפּוֹר",pic:"🐦",syl:"bird"},
+   {w:"fish",he:"דָּג",pic:"🐟",syl:"fish"},
+   {w:"big",he:"גָּדוֹל",pic:"🐘",syl:"big"},
+   {w:"small",he:"קָטָן",pic:"🐭",syl:"small"}],
+  sentences:[{s:["I", "see", "a", "bird"],he:"אֲנִי רוֹאָה צִפּוֹר",pic:"🙋👀🐦"},
+             {s:["I", "see", "a", "big", "fish"],he:"אֲנִי רוֹאָה דָּג גָּדוֹל",pic:"🙋👀🐟"},
+             {s:["I", "see", "a", "small", "bird"],he:"אֲנִי רוֹאָה צִפּוֹר קְטַנָּה",pic:"🙋👀🐦"}]},
+ {title:"מִשְׁפָּחָה ב׳",icon:"👵",
+  words:[
+   {w:"sister",he:"אָחוֹת",pic:"👧",syl:"sis-ter"},
+   {w:"brother",he:"אָח",pic:"👦",syl:"broth-er"},
+   {w:"baby",he:"תִּינוֹק",pic:"👶",syl:"ba-by"},
+   {w:"grandma",he:"סַבְתָּא",pic:"👵",syl:"grand-ma"}],
+  sentences:[{s:["I", "love", "my", "sister"],he:"אֲנִי אוֹהֶבֶת אֶת אָחוֹתִי",pic:"🙋💖👧"},
+             {s:["I", "love", "my", "brother"],he:"אֲנִי אוֹהֶבֶת אֶת אָחִי",pic:"🙋💖👦"},
+             {s:["I", "see", "my", "baby"],he:"אֲנִי רוֹאָה אֶת הַתִּינוֹק שֶׁלִּי",pic:"🙋👀👶"},
+             {s:["I", "see", "my", "grandma"],he:"אֲנִי רוֹאָה אֶת סַבְתָּא שֶׁלִּי",pic:"🙋👀👵"}]},
+ {title:"גּוּף ב׳",icon:"👂",
+  words:[
+   {w:"eyes",he:"עֵינַיִם",pic:"👁️",syl:"eyes"},
+   {w:"ears",he:"אָזְנַיִם",pic:"👂",syl:"ears"},
+   {w:"feet",he:"רַגְלַיִם",pic:"🦶",syl:"feet"},
+   {w:"head",he:"רֹאשׁ",pic:"🧑",syl:"head"}],
+  sentences:[{s:["I", "have", "two", "eyes"],he:"יֵשׁ לִי שְׁתֵּי עֵינַיִם",pic:"🙋🤲👁️"},
+             {s:["I", "have", "two", "ears"],he:"יֵשׁ לִי שְׁתֵּי אָזְנַיִם",pic:"🙋🤲👂"},
+             {s:["I", "have", "two", "feet"],he:"יֵשׁ לִי שְׁתֵּי רַגְלַיִם",pic:"🙋🤲🦶"},
+             {s:["I", "have", "a", "head"],he:"יֵשׁ לִי רֹאשׁ",pic:"🙋🤲🧑"}]},
+ {title:"בֵּית סֵפֶר ב׳",icon:"🏫",
+  words:[
+   {w:"teacher",he:"מוֹרָה",pic:"👩‍🏫",syl:"teach-er"},
+   {w:"chair",he:"כִּסֵּא",pic:"🪑",syl:"chair"},
+   {w:"desk",he:"שֻׁלְחָן",pic:"🗄️",syl:"desk"},
+   {w:"school",he:"בֵּית סֵפֶר",pic:"🏫",syl:"school"}],
+  sentences:[{s:["This", "is", "a", "chair"],he:"זֶה כִּסֵּא",pic:"👇🪑"},
+             {s:["This", "is", "a", "desk"],he:"זֶה שֻׁלְחָן",pic:"👇🗄️"},
+             {s:["This", "is", "my", "teacher"],he:"זוֹ הַמּוֹרָה שֶׁלִּי",pic:"👇👩‍🏫"},
+             {s:["This", "is", "my", "school"],he:"זֶה בֵּית הַסֵּפֶר שֶׁלִּי",pic:"👇🏫"}]},
+ {title:"מִסְפָּרִים ב׳",icon:"🖐️",
+  words:[
+   {w:"five",he:"חֲמִשָּׁה",pic:"5️⃣",syl:"five"},
+   {w:"six",he:"שִׁשָּׁה",pic:"6️⃣",syl:"six"},
+   {w:"seven",he:"שִׁבְעָה",pic:"7️⃣",syl:"sev-en"},
+   {w:"eight",he:"שְׁמוֹנָה",pic:"8️⃣",syl:"eight"}],
+  sentences:[{s:["It", "is", "five"],he:"זֶה חֲמִשָּׁה",pic:"👉5️⃣"},
+             {s:["It", "is", "six"],he:"זֶה שִׁשָּׁה",pic:"👉6️⃣"},
+             {s:["It", "is", "seven"],he:"זֶה שִׁבְעָה",pic:"👉7️⃣"},
+             {s:["It", "is", "eight"],he:"זֶה שְׁמוֹנָה",pic:"👉8️⃣"}]},
+ {title:"פְּעֻלּוֹת ב׳",icon:"💃",
+  words:[
+   {w:"sit",he:"יוֹשֶׁבֶת",pic:"🧘",syl:"sit"},
+   {w:"sing",he:"שָׁרָה",pic:"🎤",syl:"sing"},
+   {w:"dance",he:"רוֹקֶדֶת",pic:"💃",syl:"dance"},
+   {w:"play",he:"מְשַׂחֶקֶת",pic:"🎲",syl:"play"}],
+  sentences:[{s:["I", "can", "sit"],he:"אֲנִי יְכוֹלָה לָשֶׁבֶת",pic:"🙋💪🧘"},
+             {s:["I", "can", "sing"],he:"אֲנִי יְכוֹלָה לָשִׁיר",pic:"🙋💪🎤"},
+             {s:["I", "can", "dance"],he:"אֲנִי יְכוֹלָה לִרְקֹד",pic:"🙋💪💃"},
+             {s:["I", "can", "play"],he:"אֲנִי יְכוֹלָה לְשַׂחֵק",pic:"🙋💪🎲"}]},
+ {title:"רְגָשׁוֹת ב׳",icon:"😴",
+  words:[
+   {w:"tired",he:"עֲיֵפָה",pic:"😴",syl:"tired"},
+   {w:"angry",he:"כּוֹעֶסֶת",pic:"😠",syl:"an-gry"},
+   {w:"scared",he:"מְפֻחֶדֶת",pic:"😨",syl:"scared"},
+   {w:"cold",he:"קַר לִי",pic:"🥶",syl:"cold"}],
+  sentences:[{s:["I", "am", "tired"],he:"אֲנִי עֲיֵפָה",pic:"🙋😴"},
+             {s:["I", "am", "angry"],he:"אֲנִי כּוֹעֶסֶת",pic:"🙋😠"},
+             {s:["I", "am", "scared"],he:"אֲנִי מְפֻחֶדֶת",pic:"🙋😨"},
+             {s:["I", "am", "cold"],he:"קַר לִי",pic:"🙋🥶"}]}
 ];
 
 /* מילים שזיהוי הדיבור נוטה להבין במקומן (נשמעות דומה) */
@@ -185,7 +273,16 @@ const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","m
  am:["i'm","m","um","em","and","an","amp","him","a m"],
  happy:["happier","hap","hippie","hip","happiest","hoppy","happy's"],
  sad:["said","set","sat","sand","sod","sed","sack"],
- hungry:["angry","hungary","hunger","hungry's","hunry"]};
+ hungry:["angry","hungary","hunger","hungry's","hunry"],
+ want:["won't","wont","what","wan","one","wand","wanted"],milk:["mill","mick","milks","melk","mil","milky"],cake:["cage","kate","take","cakes","kick","kay"],bread:["bred","bed","red","breed","brad"],
+ green:["grin","greene","screen","grain","green's"],yellow:["hello","yell","jello","fellow","yellow's"],black:["block","back","blake","plaque","blank"],white:["wide","right","wait","why","height","night","bite"],
+ bird:["bert","bed","burt","word","third","bud","birth","bird's"],fish:["fist","fit","fisher","vish","fish's"],big:["bag","beg","pig","bick","bigg"],small:["smell","mall","smile","smalls"],
+ sister:["system","sis","sisters","sister's","sitter"],brother:["brothers","bother","other","mother","bruder"],baby:["maybe","babe","babies","bebe","baby's"],grandma:["grandmother","grandmom","grandpa","grandma's","grand ma","gram","granma"],
+ eyes:["ice","ayes","eye","size","guys","is"],ears:["years","ear","hers","as","yours","airs","here's"],feet:["fit","feat","feed","beat","fete","meet"],head:["had","hat","hid","hed","heck"],
+ teacher:["teachers","teach","teacher's","pitcher","preacher"],chair:["share","cher","care","chairs","stare","there"],desk:["dust","disk","task","ask","dask"],school:["scool","skull","cool","schools"],
+ five:["fife","file","fire","5","hi","fight","find"],six:["sex","sick","6","sicks","fix"],seven:["7","heaven","sevens","even"],eight:["8","ate","hate","eat","great","at"],
+ sit:["set","sat","seat","sick","fit"],sing:["sin","sink","thing","song","sings","ring"],dance:["dan","dens","dunce","chance","dans","glance"],play:["pray","plate","clay","played","plays","plane"],
+ tired:["tire","tide","dried","tied","tyred","tier"],angry:["hungry","angrily","any","ankry"],scared:["scarred","scare","scarf","skirt","score","squared"],cold:["called","code","coal","cole","gold","could","colt"]};
 
 /* ---------- אחסון התקדמות ---------- */
 function loadP(){try{return JSON.parse(localStorage.getItem('yam_p')||'{}')}catch(e){return{}}}
@@ -350,13 +447,20 @@ function migrateW(){
     saveW(W);localStorage.setItem('yam_w_mig','1');
   }catch(e){}
 }
+const L1N=9;
+function loadDone(){try{return JSON.parse(localStorage.getItem('yam_done')||'{}')}catch(e){return{}}}
+function isDone(i){const P=loadP(),D=loadDone();return !!(D[i]||P[i]>0);}
+function layerOf(i){return i<L1N?1:2;}
+function layer2Open(){for(let i=0;i<L1N;i++)if(!isDone(i))return false;return true;}
+function lessonOpen(i){return layerOf(i)===1||layer2Open();}
+function isGold(i){const W=loadW();return LESSONS[i].words.every(w=>{const o=W[w.w.toLowerCase()];return o&&o.lv>=3;});}
 function allWords(){const a=[];LESSONS.forEach((l,li)=>l.words.forEach(w=>a.push(Object.assign({li},w))));return a;}
 function dueList(W){
   const td=dayNum();
   return allWords().filter(w=>{const o=W[w.w.toLowerCase()];return o&&td-o.last>=IV[o.lv];})
     .sort((a,b)=>{const x=W[a.w.toLowerCase()],y=W[b.w.toLowerCase()];return x.lv-y.lv||x.last-y.last;});
 }
-function nextLessonIdx(W){return LESSONS.findIndex(l=>l.words.some(w=>!W[w.w.toLowerCase()]));}
+function nextLessonIdx(W){return LESSONS.findIndex((l,i)=>lessonOpen(i)&&l.words.some(w=>!W[w.w.toLowerCase()]));}
 function dailyBtn(){
   migrateW();
   const W=loadW(),n=dueList(W).length,d=loadD();
@@ -410,10 +514,17 @@ function dailyEnd(){
 function home(){
   speechSynthesis&&speechSynthesis.cancel();
   const p=loadP();
-  app.innerHTML=installBtn()+`<div style="text-align:center;padding:8px 0 0"><img src="icon-192.png" alt="" width="120" height="120" style="border-radius:26px;box-shadow:0 4px 14px rgba(11,60,93,.3)"></div>`+hdr('אנגלית עם ים',false)+dailyBtn()+LESSONS.map((l,i)=>{
-    const st=p[i]||0,tot=l.words.length+l.sentences.length;
-    return `<button class="lesson" onclick="startLearn(${i})"><span class="ic">${l.icon}</span><span><b>שיעור ${i+1}: ${l.title}</b><small>${'⭐'.repeat(st)}${'☆'.repeat(Math.max(0,tot-st))}</small></span></button>`;
-  }).join('')+(SR?'':'<div class="card note">הדפדפן הזה לא מזהה דיבור. כדאי לפתוח ב-Chrome.</div>');
+  app.innerHTML=installBtn()+`<div style="text-align:center;padding:8px 0 0"><img src="icon-192.png" alt="" width="120" height="120" style="border-radius:26px;box-shadow:0 4px 14px rgba(11,60,93,.3)"></div>`+hdr('אנגלית עם ים',false)+dailyBtn()+(()=>{
+    const row=i=>{const l=LESSONS[i],st=p[i]||0,tot=l.words.length+l.sentences.length,dn=isDone(i),gd=dn&&isGold(i);
+      const mark=gd?'<span style="font-size:1.5rem">🌟</span>':(dn?'<span style="font-size:1.4rem">✅</span>':'');
+      return `<button class="lesson" onclick="startLearn(${i})"${gd?' style="border:3px solid #f5a623;background:#fff8dc"':''}><span class="ic">${l.icon}</span><span><b>שיעור ${i-(layerOf(i)===2?L1N:0)+1}: ${l.title}</b><small>${'⭐'.repeat(st)}${'☆'.repeat(Math.max(0,tot-st))}</small></span>${mark}</button>`;};
+    let h='<div class="he" style="margin:12px 0 4px;font-weight:700">שכבה 1</div>';
+    for(let i=0;i<L1N;i++)h+=row(i);
+    h+='<div class="he" style="margin:16px 0 4px;font-weight:700">שכבה 2 '+(layer2Open()?'🔓':'🔒')+'</div>';
+    if(layer2Open()){for(let i=L1N;i<LESSONS.length;i++)h+=row(i);}
+    else{const d=[...Array(L1N).keys()].filter(i=>isDone(i)).length;
+      h+=`<div class="card note" style="opacity:.85">🔒 שכבה 2 נפתחת כשמסיימים את כל 9 השיעורים בשכבה 1 (${d} מתוך ${L1N}). יש שם מילים חדשות באותם נושאים!</div>`;}
+    return h;})()+(SR?'':'<div class="card note">הדפדפן הזה לא מזהה דיבור. כדאי לפתוח ב-Chrome.</div>');
 }
 
 /* ---------- שלב 1: לומדים מילים ---------- */
@@ -581,8 +692,12 @@ function nextSentence(){
   if(L.daily)return dailyEnd();
   const p=loadP(),tot=L.lesson.words.length+L.lesson.sentences.length;
   p[L.i]=Math.max(p[L.i]||0,Math.min(L.stars,tot));saveP(p);
+  try{const D=loadDone();D[L.i]=1;localStorage.setItem('yam_done',JSON.stringify(D));}catch(e){}
+  const unlocked=L.i<L1N&&layer2Open()&&!localStorage.getItem('yam_l2seen');
+  if(unlocked)try{localStorage.setItem('yam_l2seen','1');}catch(e){}
+  log('lesson-done',{i:L.i,stars:L.stars});
   app.innerHTML=hdr('סיימנו!',false)+`<div class="card"><div class="big">🏆🐬</div><div class="he" style="font-size:1.5rem;color:var(--ink)">כל הכבוד! סיימת את שיעור ${L.lesson.title}</div>
-  <div class="big" style="font-size:2rem">${'⭐'.repeat(Math.min(L.stars,tot))}</div><div class="row"><button class="btn" onclick="home()">לשיעורים</button></div></div>`;
+  <div class="big" style="font-size:2rem">${'⭐'.repeat(Math.min(L.stars,tot))}</div>${unlocked?'<div class="he" style="font-size:1.4rem;color:#b8860b">🔓 נפתחה שכבה 2! שיעורים חדשים מחכים לך</div>':''}<div class="row"><button class="btn" onclick="home()">לשיעורים</button></div></div>`;
 }
 
 /* ---------- ריענון אוטומטי כשעולה גרסה ---------- */
