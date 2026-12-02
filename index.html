@@ -65,7 +65,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="3.0";
+const VERSION="3.1";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -250,7 +250,26 @@ function listenOnce(cb){
   timer=setTimeout(()=>{log('watchdog');try{r.abort();}catch(x){}if(last&&last.length)fin({alts:last});else fin({error:'no-speech'});},7000);
   try{r.start();}catch(e){log('start-fail',{m:String(e)});fin({error:'start'});}
 }
-function listen(cb){listenOnce(r=>{listening=false;cb(r);});}
+function listen(cb,patient){
+  const t0=Date.now();
+  const go=()=>listenOnce(r=>{
+    if(patient&&r.error==='no-speech'&&Date.now()-t0<8000){log('silent-restart');setTimeout(go,120);return;}
+    listening=false;cb(r);
+  });
+  go();
+}
+/* צליל קצר שאומר "עכשיו תורך" לפני פתיחת המיקרופון */
+let AC=null;
+function beep(){
+  return new Promise(res=>{
+    try{
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.frequency.value=880;g.gain.value=0.12;o.connect(g);g.connect(AC.destination);
+      o.start();setTimeout(()=>{try{o.stop();}catch(e){}res();},140);
+    }catch(e){res();}
+  });
+}
 const clean=t=>t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
 const stem=t=>t.replace(/s$/,'');
 function lev(a,b){
@@ -416,7 +435,7 @@ function showWord(first){
   L.att=0;
   const mk=document.getElementById('mic');
   speak(w.w);const id=SPK;
-  speakDone().then(()=>wait(700)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.queue[0]===w)micWord();});
+  speakDone().then(()=>wait(400)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.queue[0]===w)return beep().then(()=>wait(250)).then(()=>{if(SPK===id&&!listening&&document.getElementById('mic')===mk)micWord(true);});});
 }
 function skipWord(){
   if(listening)return;
@@ -434,12 +453,12 @@ async function giveUpWord(w){
   L.queue.shift();if(!L.retried[w.w]){L.retried[w.w]=true;L.queue.push(w);}
   showWord();
 }
-function micWord(){
+function micWord(auto){
   if(listening)return;
   const w=L.queue[0],mic=document.getElementById('mic'),fb=document.getElementById('fb');
   if(!mic)return;
-  speechSynthesis.cancel();mic.classList.remove('ready');mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
-  log('word-listen',{w:w.w,att:L.att});
+  speechSynthesis.cancel();mic.classList.remove('ready');mic.classList.add('on');fb.className='fb';fb.textContent=auto?'🎤 עכשיו תורך! אמרי את המילה':'מקשיבה...';
+  log('word-listen',{w:w.w,att:L.att,auto:!!auto});
   const same=()=>document.getElementById('mic')===mic;
   listen(async r=>{
     mic.classList.remove('on');
@@ -464,7 +483,7 @@ function micWord(){
     document.getElementById('syl').textContent=w.syl;
     await speak(w.w);await wait(300);await speak(w.w,0.45);await wait(200);await speak('Try again');
     if(same())mic.classList.add('ready');
-  });
+  },auto);
 }
 async function wordOk(){
   const w=L.queue[0],fb=document.getElementById('fb');
@@ -507,7 +526,7 @@ async function pickTile(k){
 function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();
   const mk=document.getElementById('mic'),si=L.si,full=L.lesson.sentences[L.si].s.join(' ');
   speak(full);const id=SPK;
-  speakDone().then(()=>wait(700)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.si===si)micSay();});}
+  speakDone().then(()=>wait(400)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.si===si)return beep().then(()=>wait(250)).then(()=>{if(SPK===id&&!listening&&document.getElementById('mic')===mk)micSay(true);});});}
 function drawSay(msg,cls){
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${w}</span>`).join('');
@@ -519,13 +538,13 @@ function drawSay(msg,cls){
   <div class="row">${SR?'':'<button class="btn" onclick="sayOk()">אמרתי!</button>'}<button class="btn skip" onclick="skipSay()">⏭️ דלגי</button></div></div>`;
 }
 function skipSay(){if(listening)return;speechSynthesis.cancel();nextSentence();}
-function micSay(){
+function micSay(auto){
   if(listening)return;
   const s=L.lesson.sentences[L.si],mic=document.getElementById('mic'),fb=document.getElementById('fb');
   if(!mic)return;
   const si=L.si,again=()=>{const m=document.getElementById('mic');if(L.si===si&&m)m.classList.add('ready');};
-  speechSynthesis.cancel();mic.classList.remove('ready');mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
-  log('say-listen',{s:s.s.join(' '),focus:L.focus,att:L.satt});
+  speechSynthesis.cancel();mic.classList.remove('ready');mic.classList.add('on');fb.className='fb';fb.textContent=auto?'🎤 עכשיו תורך! אמרי את המשפט':'מקשיבה...';
+  log('say-listen',{s:s.s.join(' '),att:L.satt,auto:!!auto});
   listen(async r=>{
     mic.classList.remove('on');
     if(r.unsupported)return;
@@ -549,7 +568,7 @@ function micSay(){
     drawSay('TRY AGAIN 🔁 לחצי על המיקרופון ואמרי שוב את כל המשפט. המילה האדומה לא יצאה','bad');
     const full=s.s.join(' ');
     await speak(full);await wait(300);await speak(full,0.55);await wait(200);await speak('Try again');again();
-  });
+  },auto);
 }
 async function sayOk(){
   L.stars++;
