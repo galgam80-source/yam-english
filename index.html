@@ -64,7 +64,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="1.9";
+const VERSION="2.0";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -197,8 +197,10 @@ function pickVoice(){
   VOICE=v.find(x=>/google/i.test(x.name))||v.find(x=>/female|samantha|aria|jenny/i.test(x.name))||v[0]||null;
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+let SPK=0;
 function speak(text,rate=0.9){
-  return new Promise(res=>{
+  SPK++;
+  const pr=new Promise(res=>{
     if(!('speechSynthesis' in window)) return res();
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
@@ -207,7 +209,10 @@ function speak(text,rate=0.9){
     setTimeout(res,6000);
     speechSynthesis.speak(u);
   });
+  LASTSP=pr;return pr;
 }
+let LASTSP=Promise.resolve();
+const speakDone=()=>LASTSP;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- לוגים (נשלחים אוטומטית) ---------- */
@@ -331,7 +336,9 @@ function showWord(first){
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
   <div class="row">${SR?'':'<button class="btn" onclick="wordOk()">אמרתי!</button>'}<button class="btn skip" onclick="skipWord()">⏭️ דלגי</button></div></div>`;
   L.att=0;
-  speak(w.w);
+  const mk=document.getElementById('mic');
+  speak(w.w);const id=SPK;
+  speakDone().then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.queue[0]===w)micWord();});
 }
 function skipWord(){
   if(listening)return;
@@ -416,7 +423,10 @@ async function pickTile(k){
 }
 
 /* ---------- שלב 3: אומרים משפט ---------- */
-function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();}
+function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();
+  const mk=document.getElementById('mic'),si=L.si,full=L.lesson.sentences[L.si].s.join(' ');
+  speak(full);const id=SPK;
+  speakDone().then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.si===si)micSay();});}
 function drawSay(msg,cls){
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${w}</span>`).join('');
