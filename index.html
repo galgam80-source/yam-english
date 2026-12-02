@@ -64,7 +64,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="1.6";
+const VERSION="1.7";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -210,22 +210,39 @@ function speak(text,rate=0.9){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
+/* ---------- לוגים (נשלחים אוטומטית) ---------- */
+const SID=Date.now()+'-'+Math.random().toString(36).slice(2,6);
+let LOGQ=[];
+function log(ev,d){LOGQ.push(Object.assign({t:new Date().toISOString().slice(11,23),ev},d||{}));if(LOGQ.length>300)LOGQ.shift();}
+function flushLog(){
+  if(!LOGQ.length)return;
+  const body=JSON.stringify({sid:SID,v:VERSION,ua:navigator.userAgent.slice(0,120),ev:LOGQ});LOGQ=[];
+  try{fetch('/api/yamlog',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{});}catch(e){}
+}
+setInterval(flushLog,5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLog();});
+window.addEventListener('error',e=>log('jserror',{m:String(e.message).slice(0,120)}));
+
 /* ---------- זיהוי דיבור ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let listening=false;
 function listen(cb){
   if(!SR){cb({unsupported:true});return;}
   const r=new SR();r.lang='en-US';r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
-  let got=false,last=null;listening=true;const cb0=cb;cb=x=>{listening=false;cb0(x)};
+  let got=false,last=null,timer=null;listening=true;
+  const fin=x=>{if(got)return;got=true;clearTimeout(timer);listening=false;log('heard',x.error?{err:x.error}:{alts:x.alts.slice(0,3)});cb(x);};
   const collect=res=>{const alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript.toLowerCase().trim());return alts;};
+  r.onstart=()=>log('listen-start');
   r.onresult=e=>{
     const res=e.results[e.results.length-1];
     last=collect(res);
-    if(res.isFinal&&!got){got=true;cb({alts:last});try{r.stop();}catch(x){}}
+    if(res.isFinal){fin({alts:last});try{r.stop();}catch(x){}}
   };
-  r.onerror=e=>{if(!got){got=true;cb({error:e.error});}};
-  r.onend=()=>{listening=false;if(!got){got=true;if(last&&last.length)cb({alts:last});else cb({error:'no-speech'});}};
-  try{r.start();}catch(e){listening=false;got=true;cb({error:'start'});}
+  r.onerror=e=>{log('sr-error',{e:e.error});fin({error:e.error});};
+  r.onend=()=>{log('sr-end');if(last&&last.length)fin({alts:last});else fin({error:'no-speech'});};
+  /* שומר: אם הדפדפן לא מסיים לבד תוך 7 שניות, עוצרים בכוח */
+  timer=setTimeout(()=>{log('watchdog');try{r.abort();}catch(x){}if(last&&last.length)fin({alts:last});else fin({error:'no-speech'});},7000);
+  try{r.start();}catch(e){log('start-fail',{m:String(e)});fin({error:'start'});}
 }
 const clean=t=>t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
 const stem=t=>t.replace(/s$/,'');
@@ -301,11 +318,12 @@ function startLearn(i){
   showWord(true);
 }
 function showWord(first){
+  log('show-word',{w:L.queue[0]&&L.queue[0].w});
   if(!L.queue.length)return startBuild();
   const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
   app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
   <div class="card"><div class="pic">${w.pic}</div><div class="en">${w.w}</div><div class="he">${w.he}</div><div class="syl" id="syl"></div>
-  <div class="row"><button class="btn" onclick="speak('${w.w}')">🔊 שמעי</button><button class="btn" onclick="speak('${w.w}',0.45)">🐢 לאט</button></div>
+  <div class="row"><button class="btn" onclick="speak('${w.w}')">🔊 לשמוע שוב</button></div>
   <button class="mic" id="mic" onclick="micWord()">🎤</button>
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
   <div class="row">${SR?'':'<button class="btn" onclick="wordOk()">אמרתי!</button>'}<button class="btn skip" onclick="skipWord()">⏭️ דלגי</button></div></div>`;
@@ -329,24 +347,33 @@ async function giveUpWord(w){
 function micWord(){
   if(listening)return;
   const w=L.queue[0],mic=document.getElementById('mic'),fb=document.getElementById('fb');
+  if(!mic)return;
   speechSynthesis.cancel();mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
+  log('word-listen',{w:w.w,att:L.att});
+  const same=()=>document.getElementById('mic')===mic;
   listen(async r=>{
     mic.classList.remove('on');
     if(r.unsupported)return;
     if(r.error){
-      fb.className='fb bad';fb.textContent='TRY AGAIN 🔁 '+micMsg(r);
+      fb.className='fb bad';
       document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
-      if(!isPerm(r)){L.att++;if(L.att>=3)return giveUpWord(w);}
+      if(isPerm(r)){fb.textContent=micMsg(r);return;}
+      L.att++;if(L.att>=3)return giveUpWord(w);
+      fb.textContent='TRY AGAIN 🔁 נסי שוב';
+      await speak('Try again');
+      if(same())micWord();
       return;
     }
     document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
-    if(wordHeard(w.w,r.alts))return wordOk();
+    if(wordHeard(w.w,r.alts)){log('word-ok',{w:w.w});return wordOk();}
+    log('word-miss',{w:w.w,heard:r.alts[0]});
     L.att++;
     fb.className='fb bad';
     if(L.att>=3)return giveUpWord(w);
-    fb.textContent='TRY AGAIN 🔁 נסי שוב — לחצי על המיקרופון';
+    fb.textContent='TRY AGAIN 🔁 נסי שוב';
     document.getElementById('syl').textContent=w.syl;
     await speak(w.w);await wait(300);await speak(w.w,0.45);await wait(200);await speak('Try again');
+    if(same())micWord();
   });
 }
 async function wordOk(){
@@ -368,7 +395,7 @@ function buildSentence(){
 function drawBuild(msg){
   const s=L.lesson.sentences[L.si];
   app.innerHTML=hdr('בונים משפט')+`<div class="card"><div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
-  <div class="row"><button class="btn" onclick="speak('${s.s.join(' ')}')">🔊 שמעי את המשפט</button></div>
+  <div class="row"><button class="btn" onclick="speak('${s.s.join(' ')}')">🔊 לשמוע שוב</button></div>
   <div class="slots" id="slots">${s.s.map((_,k)=>`<div class="slot ${L.picked[k]?'f':''}">${L.picked[k]?L.picked[k].w:''}</div>`).join('')}</div>
   <div class="tiles">${L.tiles.map(t=>`<button class="tile ${L.picked.includes(t)?'used':''}" onclick="pickTile(${t.k})">${t.w}</button>`).join('')}</div>
   <div class="fb ${msg?'bad':''}" id="fb">${msg||'סדרי את המילים לפי הסדר'}</div></div>`;
@@ -391,7 +418,7 @@ function drawSay(msg,cls){
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${w}</span>`).join('');
   app.innerHTML=hdr('אומרים משפט')+`<div class="card"><div class="he">${s.he}</div><div class="sent">${sentHtml}</div>
-  <div class="row"><button class="btn" onclick="speak('${text}')">🔊 שמעי</button><button class="btn" onclick="speak('${text}',0.55)">🐢 לאט</button></div>
+  <div class="row"><button class="btn" onclick="speak('${text}')">🔊 לשמוע שוב</button></div>
   ${L.focus?`<div class="fb bad">עכשיו רק המילה: <b style="direction:ltr;display:inline-block">${L.focus}</b></div>`:''}
   <button class="mic" id="mic" onclick="micSay()">🎤</button>
   <div class="fb ${cls||''}" id="fb">${msg||(L.focus?'אמרי את המילה':'אמרי את כל המשפט')}</div><div class="heard" id="heard"></div>
@@ -401,33 +428,41 @@ function skipSay(){if(listening)return;speechSynthesis.cancel();nextSentence();}
 function micSay(){
   if(listening)return;
   const s=L.lesson.sentences[L.si],mic=document.getElementById('mic'),fb=document.getElementById('fb');
+  if(!mic)return;
+  const si=L.si,again=()=>{if(L.si===si&&document.getElementById('mic'))micSay();};
   speechSynthesis.cancel();mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
+  log('say-listen',{s:s.s.join(' '),focus:L.focus,att:L.satt});
   listen(async r=>{
     mic.classList.remove('on');
     if(r.unsupported)return;
     if(r.error){
-      fb.className='fb bad';fb.textContent='TRY AGAIN 🔁 '+micMsg(r);
+      fb.className='fb bad';
       document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
-      if(!isPerm(r)){L.satt++;if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה.','bad');await speak(s.s.join(' '));await wait(1200);nextSentence();}}
+      if(isPerm(r)){fb.textContent=micMsg(r);return;}
+      L.satt++;
+      if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
+      fb.textContent='TRY AGAIN 🔁 נסי שוב';
+      await speak('Try again');again();
       return;
     }
     document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
     if(L.focus){
-      if(wordHeard(L.focus,r.alts)){L.focus=null;L.miss=[];drawSay('יפה! עכשיו את כל המשפט','ok');await speak(s.s.join(' '));}
+      if(wordHeard(L.focus,r.alts)){L.focus=null;L.miss=[];drawSay('יפה! עכשיו את כל המשפט','ok');await speak(s.s.join(' '));await wait(300);again();}
       else{
         L.satt++;
         if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
-        drawSay('TRY AGAIN 🔁 נסי שוב — לחצי על המיקרופון','bad');await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');
+        drawSay('TRY AGAIN 🔁 נסי שוב','bad');await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');again();
       }
       return;
     }
     const miss=missing(s.s,r.alts);
-    if(!miss.length)return sayOk();
+    if(!miss.length){log('say-ok');return sayOk();}
+    log('say-miss',{miss,heard:r.alts[0]});
     L.satt++;L.miss=miss;
     if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
     L.focus=miss[0];
-    drawSay('TRY AGAIN 🔁 המילה האדומה לא יצאה — לחצי על המיקרופון','bad');
-    await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');
+    drawSay('TRY AGAIN 🔁 המילה האדומה לא יצאה','bad');
+    await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');again();
   });
 }
 async function sayOk(){
