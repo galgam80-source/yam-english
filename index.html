@@ -64,7 +64,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="1.7";
+const VERSION="1.8";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -286,16 +286,19 @@ const isPerm=r=>r.error==='not-allowed'||r.error==='service-not-allowed';
 /* ---------- הוספה למסך הבית ---------- */
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(app&&document.getElementById('instBtn'))home();});
-window.addEventListener('appinstalled',()=>{deferredInstall=null;home();});
-function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone;}
+window.addEventListener('appinstalled',()=>{deferredInstall=null;markInst();home();});
+function markInst(){try{localStorage.setItem('yam_inst','1')}catch(e){}}
+function hideInst(){markInst();home();}
+function isStandalone(){const r=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(r)markInst();return r;}
+function wasInst(){try{return localStorage.getItem('yam_inst')==='1'}catch(e){return false}}
 function installBtn(){
-  if(isStandalone())return '';
-  return '<button class="lesson" id="instBtn" onclick="doInstall()" style="background:#ffd166;color:#10303f;margin:8px 0 4px"><span class="ic">📲</span><span><b>הוספה למסך הבית</b><small>כדי שיהיה אייקון של הדולפין בטלפון</small></span></button>';
+  if(isStandalone()||wasInst())return '';
+  return '<button class="lesson" id="instBtn" onclick="doInstall()" style="background:#ffd166;color:#10303f;margin:8px 0 4px"><span class="ic">📲</span><span><b>הוספה למסך הבית</b><small>כדי שיהיה אייקון של הדולפין בטלפון</small></span></button><div style="text-align:center;margin-bottom:6px"><a href="#" onclick="hideInst();return false" style="color:#3f525b;font-size:1rem">כבר הוספתי, אל תציג שוב</a></div>';
 }
 async function doInstall(){
   if(deferredInstall){
     deferredInstall.prompt();
-    try{await deferredInstall.userChoice;}catch(e){}
+    try{const c=await deferredInstall.userChoice;if(c&&c.outcome==='accepted')markInst();}catch(e){}
     deferredInstall=null;return;
   }
   app.innerHTML=hdr('הוספה למסך הבית')+'<div class="card" style="line-height:1.9;font-size:1.1rem">1. לוחצים על שלוש הנקודות ⋮ בפינה של Chrome.<br>2. בוחרים "הוספה למסך הבית" (או "התקנת אפליקציה").<br>3. לוחצים "הוספה" / "התקנה".<br><br>אם כבר יש קיצור ישן בלי הדולפין, קודם מוחקים אותו ממסך הבית.</div>';
