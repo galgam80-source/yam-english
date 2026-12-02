@@ -68,7 +68,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="5.4";
+const VERSION="5.5";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -110,28 +110,29 @@ const LESSONS=[
    {w:"have",he:"יֵשׁ לִי",pic:"🤲",syl:"have"},
    {w:"hand",he:"יָד",pic:"✋",syl:"hand"},
    {w:"nose",he:"אַף",pic:"👃",syl:"nose"},
-   {w:"mouth",he:"פֶּה",pic:"👄",syl:"mouth"}],
+   {w:"leg",he:"רֶגֶל",pic:"🦵",syl:"leg"}],
   sentences:[{s:["I","have","a","hand"],he:"יֵשׁ לִי יָד",pic:"🙋🤲✋"},
              {s:["I","have","a","nose"],he:"יֵשׁ לִי אַף",pic:"🙋🤲👃"},
-             {s:["I","have","a","mouth"],he:"יֵשׁ לִי פֶּה",pic:"🙋🤲👄"}]},
+             {s:["I","have","a","leg"],he:"יֵשׁ לִי רֶגֶל",pic:"🙋🤲🦵"}]},
  {title:"בֵּית סֵפֶר",icon:"🎒",
   words:[
-   {w:"this",he:"זֶה (קָרוֹב)",pic:"👇",syl:"this"},
+   {w:"cup",he:"כּוֹס",pic:"🥤",syl:"cup"},
    {w:"book",he:"סֵפֶר",pic:"📘",syl:"book"},
    {w:"pen",he:"עֵט",pic:"🖊️",syl:"pen"},
    {w:"bag",he:"תִּיק",pic:"🎒",syl:"bag"}],
-  sentences:[{s:["This","is","a","book"],he:"זֶה סֵפֶר",pic:"👇📘"},
-             {s:["This","is","a","pen"],he:"זֶה עֵט",pic:"👇🖊️"},
-             {s:["This","is","a","bag"],he:"זֶה תִּיק",pic:"👇🎒"}]},
+  sentences:[{s:["It","is","a","cup"],he:"זֶה כּוֹס",pic:"👉🥤"},
+             {s:["It","is","a","book"],he:"זֶה סֵפֶר",pic:"👉📘"},
+             {s:["It","is","a","pen"],he:"זֶה עֵט",pic:"👉🖊️"},
+             {s:["It","is","a","bag"],he:"זֶה תִּיק",pic:"👉🎒"}]},
  {title:"מִסְפָּרִים",icon:"🔢",
   words:[
    {w:"one",he:"אֶחָד",pic:"1️⃣",syl:"one"},
    {w:"two",he:"שְׁנַיִם",pic:"2️⃣",syl:"two"},
-   {w:"three",he:"שְׁלוֹשָׁה",pic:"3️⃣",syl:"three"},
-   {w:"four",he:"אַרְבָּעָה",pic:"4️⃣",syl:"four"}],
+   {w:"six",he:"שִׁשָּׁה",pic:"6️⃣",syl:"six"},
+   {w:"ten",he:"עֲשָׂרָה",pic:"🔟",syl:"ten"}],
   sentences:[{s:["I","see","one","cat"],he:"אֲנִי רוֹאָה חָתוּל אֶחָד",pic:"🙋👀🐱"},
              {s:["I","see","two","cats"],he:"אֲנִי רוֹאָה שְׁנֵי חֲתוּלִים",pic:"🙋👀🐱🐱"},
-             {s:["I","see","three","dogs"],he:"אֲנִי רוֹאָה שְׁלוֹשָׁה כְּלָבִים",pic:"🙋👀🐶🐶🐶"}]},
+             {s:["I","see","ten","dogs"],he:"אֲנִי רוֹאָה עֲשָׂרָה כְּלָבִים",pic:"🙋👀🐶🐶🐶🐶🐶🐶🐶🐶🐶🐶"}]},
  {title:"פְּעֻלּוֹת",icon:"🏃",
   words:[
    {w:"can",he:"יְכוֹלָה",pic:"💪",syl:"can"},
@@ -204,18 +205,18 @@ const LESSONS=[
    {w:"chair",he:"כִּסֵּא",pic:"🪑",syl:"chair"},
    {w:"desk",he:"שֻׁלְחָן",pic:"🗄️",syl:"desk"},
    {w:"school",he:"בֵּית סֵפֶר",pic:"🏫",syl:"school"}],
-  sentences:[{s:["This", "is", "a", "chair"],he:"זֶה כִּסֵּא",pic:"👇🪑"},
-             {s:["This", "is", "a", "desk"],he:"זֶה שֻׁלְחָן",pic:"👇🗄️"},
-             {s:["This", "is", "my", "teacher"],he:"זוֹ הַמּוֹרָה שֶׁלִּי",pic:"👇👩‍🏫"},
-             {s:["This", "is", "my", "school"],he:"זֶה בֵּית הַסֵּפֶר שֶׁלִּי",pic:"👇🏫"}]},
+  sentences:[{s:["It", "is", "a", "chair"],he:"זֶה כִּסֵּא",pic:"👇🪑"},
+             {s:["It", "is", "a", "desk"],he:"זֶה שֻׁלְחָן",pic:"👇🗄️"},
+             {s:["It", "is", "my", "teacher"],he:"זוֹ הַמּוֹרָה שֶׁלִּי",pic:"👇👩‍🏫"},
+             {s:["It", "is", "my", "school"],he:"זֶה בֵּית הַסֵּפֶר שֶׁלִּי",pic:"👇🏫"}]},
  {title:"מִסְפָּרִים ב׳",icon:"🖐️",
   words:[
    {w:"five",he:"חֲמִשָּׁה",pic:"5️⃣",syl:"five"},
-   {w:"six",he:"שִׁשָּׁה",pic:"6️⃣",syl:"six"},
    {w:"seven",he:"שִׁבְעָה",pic:"7️⃣",syl:"sev-en"},
-   {w:"eight",he:"שְׁמוֹנָה",pic:"8️⃣",syl:"eight"}],
+   {w:"eight",he:"שְׁמוֹנָה",pic:"8️⃣",syl:"eight"},
+   {w:"nine",he:"תִּשְׁעָה",pic:"9️⃣",syl:"nine"}],
   sentences:[{s:["It", "is", "five"],he:"זֶה חֲמִשָּׁה",pic:"👉5️⃣"},
-             {s:["It", "is", "six"],he:"זֶה שִׁשָּׁה",pic:"👉6️⃣"},
+             {s:["It", "is", "nine"],he:"זֶה תִּשְׁעָה",pic:"👉9️⃣"},
              {s:["It", "is", "seven"],he:"זֶה שִׁבְעָה",pic:"👉7️⃣"},
              {s:["It", "is", "eight"],he:"זֶה שְׁמוֹנָה",pic:"👉8️⃣"}]},
  {title:"פְּעֻלּוֹת ב׳",icon:"💃",
@@ -260,7 +261,7 @@ const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","m
  have:["halve","half","heaven","haf","has","having","hav"],
  hand:["hand's","and","hans","han","handed","hands","end"],
  nose:["no","node","note","knows","nose's","those","noes","no's","know","nos"],
- mouth:["mouse","south","math","mouths","mount","moth"],
+ leg:["lag","leg's","lake","egg","lick","bag"],cup:["cop","cap","cut","cups","cub","up"],ten:["tan","then","10","tin","tend","pen"],nine:["nein","line","9","night","mine","none","nice"],mouth:["mouse","south","math","mouths","mount","moth"],
  this:["these","dis","that","the","his","thus","it's","miss"],
  book:["boot","back","bulk","box","books","buck","look"],
  pen:["pan","pin","ben","pet","pens","pain","pin's"],
@@ -451,7 +452,7 @@ function migrateW(){
   }catch(e){}
 }
 const TR={i:"אַיי",like:"לַיְיק",apples:"אֶ-פְּלז",bananas:"בָּ-נֶ-נֶז",it:"אִט",is:"אִיז",red:"רֶד",blue:"בְּלוּ",see:"סִי",a:"אֶ",cat:"קֶט",dog:"דּוֹג",cats:"קֶטס",dogs:"דּוֹגז",
- mom:"מָם",dad:"דֶּד",my:"מַיי",love:"לַב",have:"הֶב",hand:"הֶנד",nose:"נוֹז",mouth:"מַאוּת׳",this:"דִּס",book:"בּוּק",pen:"פֶּן",bag:"בֶּג",
+ mom:"מָם",dad:"דֶּד",my:"מַיי",love:"לַב",have:"הֶב",hand:"הֶנד",nose:"נוֹז",leg:"לֶג",cup:"קָפּ",ten:"טֶן",nine:"נַיְין",mouth:"מַאוּת׳",this:"דִּס",book:"בּוּק",pen:"פֶּן",bag:"בֶּג",
  one:"וָאן",two:"טוּ",three:"ת׳רִי",four:"פוֹר",can:"קֶן",run:"רָאן",jump:"גָ׳מפּ",eat:"אִיט",am:"אֶם",happy:"הֶ-פִּי",sad:"סֶד",hungry:"הָנְ-גְרִי",
  want:"וָנט",milk:"מִילק",cake:"קֵיק",bread:"בְּרֶד",green:"גְּרִין",yellow:"יֶ-לוֹ",black:"בְּלֶק",white:"וַיְיט",bird:"בֶּרד",fish:"פִישׁ",big:"בִּג",small:"סְמוֹל",
  sister:"סִס-טֶר",brother:"בְּרָא-דֶר",baby:"בֵּי-בִּי",grandma:"גְרֶנְ-מָה",eyes:"אַיְיז",ears:"אִירז",feet:"פִיט",head:"הֶד",
