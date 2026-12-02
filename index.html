@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3c5d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>לומדים אנגלית עם ים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Noto+Sans+Hebrew:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0b3c5d;--sea:#1b7f94;--foam:#d9f2f0;--sand:#f7e8c4;--coral:#ff6f59;--kelp:#2e9e6b;--ink:#10303f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--deep) 0%,var(--sea) 55%,#5cc0b8 100%);background-attachment:fixed;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#app{max-width:520px;margin:0 auto;padding:14px 16px 60px;min-height:100%}
+.top{display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:10px}
+.top h1{font-size:1.25rem;margin:0;font-weight:800}
+.back{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-size:1rem}
+.card{background:var(--sand);border-radius:26px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.14)}
+.lesson{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--sand);border-radius:22px;padding:16px;margin-bottom:14px;font:inherit;text-align:right;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+.lesson:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.lesson .ic{font-size:2.6rem}
+.lesson b{display:block;font-size:1.6rem;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;line-height:1.7}
+.lesson small{color:#5a6c74}
+.pic{font-size:7rem;text-align:center;line-height:1.1;margin:4px 0}
+.en{direction:ltr;text-align:center;font-weight:800;font-size:3rem;letter-spacing:.5px}
+.he{text-align:center;color:#3f525b;font-size:2.1rem;font-weight:600;margin-bottom:6px;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;line-height:1.8}
+.syl{direction:ltr;text-align:center;font-size:1.6rem;color:var(--coral);min-height:2rem;font-weight:600}
+.row{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.btn{border:0;border-radius:18px;padding:12px 18px;font:inherit;font-size:1.05rem;font-weight:600;background:var(--foam);color:var(--deep);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px)}
+.btn.skip{background:#e9dcc0;color:#6b5d36}
+.mic.ready{box-shadow:0 6px 0 #c24a38,0 0 0 8px rgba(46,158,107,.35)}
+.mic{width:96px;height:96px;border-radius:50%;background:var(--coral);color:#fff;font-size:2.6rem;border:0;box-shadow:0 6px 0 #c24a38;display:block;margin:10px auto}
+.mic.on{animation:pulse 1s infinite;background:var(--kelp);box-shadow:0 6px 0 #1f7a50}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.fb{min-height:3.2rem;text-align:center;font-size:1.15rem;font-weight:600;margin-top:6px}
+.fb.ok{color:var(--kelp)}.fb.bad{color:#b8412f}
+.heard{direction:ltr;text-align:center;color:#6b7b82;font-size:.95rem}
+.prog{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.15)}.dot.d{background:var(--kelp)}
+.slots,.tiles{direction:ltr;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.slot{min-width:70px;height:56px;border-radius:14px;border:3px dashed #b9a877;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;padding:0 10px}
+.slot.f{border:3px solid var(--sea);background:#fff}
+.tile{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-size:1.5rem;font-weight:800;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);direction:ltr}
+.tile.used{opacity:.25;pointer-events:none}
+.shake{animation:sh .45s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.sent{direction:ltr;text-align:center;font-size:2.2rem;font-weight:800;line-height:1.5}
+.sent span{display:inline-block;margin:0 5px;padding:0 4px;border-radius:8px}
+.sent .miss{background:#ffd3cb;color:#b8412f}
+.sent .hit{color:var(--kelp)}
+.big{font-size:4rem;text-align:center}
+.ver{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom,0));left:12px;color:rgba(255,255,255,.75);font-size:.8rem;direction:ltr}
+.note{font-size:.95rem;color:#6b5d36;text-align:center;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="ver" id="ver"></div>
+<script>
+const VERSION="1.6";
+document.getElementById('ver').textContent='v'+VERSION;
+
+/* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
+const LESSONS=[
+ {title:"אוֹכֶל",icon:"🍎",
+  words:[
+   {w:"I",he:"אֲנִי",pic:"🙋",syl:"I"},
+   {w:"like",he:"אוֹהֶבֶת",pic:"❤️",syl:"like"},
+   {w:"apples",he:"תַּפּוּחִים",pic:"🍎🍎",syl:"ap-ples"},
+   {w:"bananas",he:"בַּנָנוֹת",pic:"🍌🍌",syl:"ba-na-nas"}],
+  sentences:[{s:["I","like","apples"],he:"אֲנִי אוֹהֶבֶת תַּפּוּחִים",pic:"🙋❤️🍎"},
+             {s:["I","like","bananas"],he:"אֲנִי אוֹהֶבֶת בַּנָנוֹת",pic:"🙋❤️🍌"}]},
+ {title:"צְבָעִים",icon:"🎨",
+  words:[
+   {w:"it",he:"זֶה",pic:"👉",syl:"it"},
+   {w:"is",he:"הוּא / הִיא (נִמְצָא)",pic:"🟰",syl:"is"},
+   {w:"red",he:"אָדֹם",pic:"🔴",syl:"red"},
+   {w:"blue",he:"כָּחֹל",pic:"🔵",syl:"blue"}],
+  sentences:[{s:["It","is","red"],he:"זֶה אָדֹם",pic:"👉🔴"},
+             {s:["It","is","blue"],he:"זֶה כָּחֹל",pic:"👉🔵"}]},
+ {title:"חַיּוֹת",icon:"🐶",
+  words:[
+   {w:"see",he:"רוֹאָה",pic:"👀",syl:"see"},
+   {w:"a",he:"אֶחָד (a)",pic:"☝️",syl:"a"},
+   {w:"cat",he:"חָתוּל",pic:"🐱",syl:"cat"},
+   {w:"dog",he:"כֶּלֶב",pic:"🐶",syl:"dog"}],
+  sentences:[{s:["I","see","a","cat"],he:"אֲנִי רוֹאָה חָתוּל",pic:"🙋👀🐱"},
+             {s:["I","see","a","dog"],he:"אֲנִי רוֹאָה כֶּלֶב",pic:"🙋👀🐶"}]},
+ {title:"מִשְׁפָּחָה",icon:"👨‍👩‍👧",
+  words:[
+   {w:"mom",he:"אִמָּא",pic:"👩",syl:"mom"},
+   {w:"dad",he:"אַבָּא",pic:"👨",syl:"dad"},
+   {w:"my",he:"שֶׁלִּי",pic:"🫵",syl:"my"},
+   {w:"love",he:"אוֹהֶבֶת (מְאֹד)",pic:"💖",syl:"love"}],
+  sentences:[{s:["I","love","my","mom"],he:"אֲנִי אוֹהֶבֶת אֶת אִמָּא שֶׁלִּי",pic:"🙋💖👩"},
+             {s:["I","love","my","dad"],he:"אֲנִי אוֹהֶבֶת אֶת אַבָּא שֶׁלִּי",pic:"🙋💖👨"}]},
+ {title:"גּוּף",icon:"🖐️",
+  words:[
+   {w:"have",he:"יֵשׁ לִי",pic:"🤲",syl:"have"},
+   {w:"hand",he:"יָד",pic:"✋",syl:"hand"},
+   {w:"nose",he:"אַף",pic:"👃",syl:"nose"},
+   {w:"mouth",he:"פֶּה",pic:"👄",syl:"mouth"}],
+  sentences:[{s:["I","have","a","hand"],he:"יֵשׁ לִי יָד",pic:"🙋🤲✋"},
+             {s:["I","have","a","nose"],he:"יֵשׁ לִי אַף",pic:"🙋🤲👃"},
+             {s:["I","have","a","mouth"],he:"יֵשׁ לִי פֶּה",pic:"🙋🤲👄"}]},
+ {title:"בֵּית סֵפֶר",icon:"🎒",
+  words:[
+   {w:"this",he:"זֶה (קָרוֹב)",pic:"👇",syl:"this"},
+   {w:"book",he:"סֵפֶר",pic:"📘",syl:"book"},
+   {w:"pen",he:"עֵט",pic:"🖊️",syl:"pen"},
+   {w:"bag",he:"תִּיק",pic:"🎒",syl:"bag"}],
+  sentences:[{s:["This","is","a","book"],he:"זֶה סֵפֶר",pic:"👇📘"},
+             {s:["This","is","a","pen"],he:"זֶה עֵט",pic:"👇🖊️"},
+             {s:["This","is","a","bag"],he:"זֶה תִּיק",pic:"👇🎒"}]},
+ {title:"מִסְפָּרִים",icon:"🔢",
+  words:[
+   {w:"one",he:"אֶחָד",pic:"1️⃣",syl:"one"},
+   {w:"two",he:"שְׁנַיִם",pic:"2️⃣",syl:"two"},
+   {w:"three",he:"שְׁלוֹשָׁה",pic:"3️⃣",syl:"three"},
+   {w:"four",he:"אַרְבָּעָה",pic:"4️⃣",syl:"four"}],
+  sentences:[{s:["I","see","one","cat"],he:"אֲנִי רוֹאָה חָתוּל אֶחָד",pic:"🙋👀🐱"},
+             {s:["I","see","two","cats"],he:"אֲנִי רוֹאָה שְׁנֵי חֲתוּלִים",pic:"🙋👀🐱🐱"},
+             {s:["I","see","three","dogs"],he:"אֲנִי רוֹאָה שְׁלוֹשָׁה כְּלָבִים",pic:"🙋👀🐶🐶🐶"}]},
+ {title:"פְּעֻלּוֹת",icon:"🏃",
+  words:[
+   {w:"can",he:"יְכוֹלָה",pic:"💪",syl:"can"},
+   {w:"run",he:"רָצָה",pic:"🏃",syl:"run"},
+   {w:"jump",he:"קוֹפֶצֶת",pic:"🤸",syl:"jump"},
+   {w:"eat",he:"אוֹכֶלֶת",pic:"🍽️",syl:"eat"}],
+  sentences:[{s:["I","can","run"],he:"אֲנִי יְכוֹלָה לָרוּץ",pic:"🙋💪🏃"},
+             {s:["I","can","jump"],he:"אֲנִי יְכוֹלָה לִקְפֹּץ",pic:"🙋💪🤸"},
+             {s:["I","can","eat"],he:"אֲנִי יְכוֹלָה לֶאֱכֹל",pic:"🙋💪🍽️"}]},
+ {title:"רְגָשׁוֹת",icon:"😊",
+  words:[
+   {w:"am",he:"אֲנִי (נִמְצֵאת)",pic:"🙋",syl:"am"},
+   {w:"happy",he:"שְׂמֵחָה",pic:"😊",syl:"hap-py"},
+   {w:"sad",he:"עֲצוּבָה",pic:"😢",syl:"sad"},
+   {w:"hungry",he:"רְעֵבָה",pic:"😋",syl:"hun-gry"}],
+  sentences:[{s:["I","am","happy"],he:"אֲנִי שְׂמֵחָה",pic:"🙋😊"},
+             {s:["I","am","sad"],he:"אֲנִי עֲצוּבָה",pic:"🙋😢"},
+             {s:["I","am","hungry"],he:"אֲנִי רְעֵבָה",pic:"🙋😋"}]}
+];
+
+/* מילים שזיהוי הדיבור נוטה להבין במקומן (נשמעות דומה) */
+const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","my","by"],
+ like:["light","liked","likes","lick","lake","bike","white","life"],
+ it:["its","it's","eat","at","hit","et","in"],
+ is:["his","it's","as","iz","he's","this","says","ease"],
+ a:["uh","eh","ay","8","the","hey","ah","e","er"],
+ red:["read","rad","bread","right","rats","bed","head"],
+ blue:["blew","blu","blue's","glue","bloo","blow"],
+ see:["sea","c","she","say","seen","sees"],
+ cat:["cut","kat","cap","kit","cats","cad","that"],
+ dog:["dug","dock","doug","dark","dig","dogs","bug"],
+ apples:["apple","ample","able","apple's","a pull","apples's"],
+ bananas:["banana","bandanas","ba nanas","bananas's","bunny","banana's"],
+ mom:["mum","mam","mama","mommy","mon","mall","mother","man"],
+ dad:["dead","that","dud","dads","dat","dada","daddy","dan"],
+ my:["mine","me","might","mike","by","hi","mai","may"],
+ love:["live","lub","loved","loves","luff","lov","of","lover"],
+ have:["halve","half","heaven","haf","has","having","hav"],
+ hand:["hand's","and","hans","han","handed","hands","end"],
+ nose:["knows","nose's","those","noes","no's","know","nos"],
+ mouth:["mouse","south","math","mouths","mount","moth"],
+ this:["these","dis","that","the","his","thus","it's","miss"],
+ book:["boot","back","bulk","box","books","buck","look"],
+ pen:["pan","pin","ben","pet","pens","pain","pin's"],
+ bag:["back","beg","big","bug","bad","bags","bang"],
+ one:["won","want","1","wan","wand","juan"],
+ two:["to","too","2","do","tu","tool"],
+ three:["tree","free","3","she","thee","thrill"],
+ four:["for","4","fore","far","fur","floor"],
+ can:["con","ken","khan","camp","pan","kin","kan"],
+ run:["ran","ron","one","rum","won","rub","rung"],
+ jump:["jumped","john","chump","jam","jumps","jumping","jug"],
+ eat:["eight","it","heat","eats","8","ate","eaten","each"],
+ am:["i'm","m","um","em","and","an","amp","him","a m"],
+ happy:["happier","hap","hippie","hip","happiest","hoppy","happy's"],
+ sad:["said","set","sat","sand","sod","sed","sack"],
+ hungry:["angry","hungary","hunger","hungry's","hunry"]};
+
+/* ---------- אחסון התקדמות ---------- */
+function loadP(){try{return JSON.parse(localStorage.getItem('yam_p')||'{}')}catch(e){return{}}}
+function saveP(p){try{localStorage.setItem('yam_p',JSON.stringify(p))}catch(e){}}
+
+/* ---------- קול (הקראה באנגלית אמריקאית) ---------- */
+let VOICE=null;
+function pickVoice(){
+  const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));
+  VOICE=v.find(x=>/google/i.test(x.name))||v.find(x=>/female|samantha|aria|jenny/i.test(x.name))||v[0]||null;
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,rate=0.9){
+  return new Promise(res=>{
+    if(!('speechSynthesis' in window)) return res();
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=rate;u.pitch=1.05;
+    u.onend=res;u.onerror=res;
+    setTimeout(res,6000);
+    speechSynthesis.speak(u);
+  });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- זיהוי דיבור ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false;
+function listen(cb){
+  if(!SR){cb({unsupported:true});return;}
+  const r=new SR();r.lang='en-US';r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
+  let got=false,last=null;listening=true;const cb0=cb;cb=x=>{listening=false;cb0(x)};
+  const collect=res=>{const alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript.toLowerCase().trim());return alts;};
+  r.onresult=e=>{
+    const res=e.results[e.results.length-1];
+    last=collect(res);
+    if(res.isFinal&&!got){got=true;cb({alts:last});try{r.stop();}catch(x){}}
+  };
+  r.onerror=e=>{if(!got){got=true;cb({error:e.error});}};
+  r.onend=()=>{listening=false;if(!got){got=true;if(last&&last.length)cb({alts:last});else cb({error:'no-speech'});}};
+  try{r.start();}catch(e){listening=false;got=true;cb({error:'start'});}
+}
+const clean=t=>t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+const stem=t=>t.replace(/s$/,'');
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}prev=cur;}
+  return prev[n];
+}
+function tokMatch(target,tok){
+  const t=target.toLowerCase();
+  if(tok===t||stem(tok)===stem(t))return true;
+  if((ALIKE[t]||[]).includes(tok))return true;
+  if(t.length>=4&&lev(stem(tok),stem(t))<=1)return true;
+  if(t.length>=6&&lev(stem(tok),stem(t))<=2)return true;
+  return false;
+}
+function wordHeard(target,alts){
+  /* גם ביטויים של כמה מילים שמזהה הדיבור מחבר יחד (למשל "a pull" במקום apples) */
+  return alts.some(a=>{
+    const toks=clean(a);
+    if(toks.some(tok=>tokMatch(target,tok)))return true;
+    const joined=toks.join('');
+    return joined.length>0&&tokMatch(target,joined);
+  });
+}
+function missing(words,alts){return words.filter(w=>!wordHeard(w,alts));}
+
+/* ---------- עזרים ---------- */
+const app=document.getElementById('app');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function hdr(title,back=true){return `<div class="top"><h1>${title}</h1>${back?'<button class="back" onclick="home()">חזרה</button>':''}</div>`;}
+function micMsg(r){
+  if(r.error==='not-allowed'||r.error==='service-not-allowed')return 'צריך לאשר שימוש במיקרופון. לוחצים על המנעול ליד הכתובת ומאשרים.';
+  if(r.error==='no-speech')return 'לא שמעתי כלום. לחצי על המיקרופון ונסי שוב.';
+  return 'משהו לא עבד עם המיקרופון. נסי שוב.';
+}
+const isPerm=r=>r.error==='not-allowed'||r.error==='service-not-allowed';
+
+
+/* ---------- הוספה למסך הבית ---------- */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(app&&document.getElementById('instBtn'))home();});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;home();});
+function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone;}
+function installBtn(){
+  if(isStandalone())return '';
+  return '<button class="lesson" id="instBtn" onclick="doInstall()" style="background:#ffd166;color:#10303f;margin:8px 0 4px"><span class="ic">📲</span><span><b>הוספה למסך הבית</b><small>כדי שיהיה אייקון של הדולפין בטלפון</small></span></button>';
+}
+async function doInstall(){
+  if(deferredInstall){
+    deferredInstall.prompt();
+    try{await deferredInstall.userChoice;}catch(e){}
+    deferredInstall=null;return;
+  }
+  app.innerHTML=hdr('הוספה למסך הבית')+'<div class="card" style="line-height:1.9;font-size:1.1rem">1. לוחצים על שלוש הנקודות ⋮ בפינה של Chrome.<br>2. בוחרים "הוספה למסך הבית" (או "התקנת אפליקציה").<br>3. לוחצים "הוספה" / "התקנה".<br><br>אם כבר יש קיצור ישן בלי הדולפין, קודם מוחקים אותו ממסך הבית.</div>';
+}
+
+/* ---------- מסך הבית ---------- */
+function home(){
+  speechSynthesis&&speechSynthesis.cancel();
+  const p=loadP();
+  app.innerHTML=installBtn()+`<div style="text-align:center;padding:8px 0 0"><img src="icon-192.png" alt="" width="120" height="120" style="border-radius:26px;box-shadow:0 4px 14px rgba(11,60,93,.3)"></div>`+hdr('אנגלית עם ים',false)+LESSONS.map((l,i)=>{
+    const st=p[i]||0,tot=l.words.length+l.sentences.length;
+    return `<button class="lesson" onclick="startLearn(${i})"><span class="ic">${l.icon}</span><span><b>שיעור ${i+1}: ${l.title}</b><small>${'⭐'.repeat(st)}${'☆'.repeat(Math.max(0,tot-st))}</small></span></button>`;
+  }).join('')+(SR?'':'<div class="card note">הדפדפן הזה לא מזהה דיבור. כדאי לפתוח ב-Chrome.</div>');
+}
+
+/* ---------- שלב 1: לומדים מילים ---------- */
+let L=null;
+function startLearn(i){
+  L={i,lesson:LESSONS[i],queue:[...LESSONS[i].words],att:0,retried:{},stars:0,si:0};
+  showWord(true);
+}
+function showWord(first){
+  if(!L.queue.length)return startBuild();
+  const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
+  app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
+  <div class="card"><div class="pic">${w.pic}</div><div class="en">${w.w}</div><div class="he">${w.he}</div><div class="syl" id="syl"></div>
+  <div class="row"><button class="btn" onclick="speak('${w.w}')">🔊 שמעי</button><button class="btn" onclick="speak('${w.w}',0.45)">🐢 לאט</button></div>
+  <button class="mic" id="mic" onclick="micWord()">🎤</button>
+  <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
+  <div class="row">${SR?'':'<button class="btn" onclick="wordOk()">אמרתי!</button>'}<button class="btn skip" onclick="skipWord()">⏭️ דלגי</button></div></div>`;
+  L.att=0;
+  speak(w.w);
+}
+function skipWord(){
+  if(listening)return;
+  speechSynthesis.cancel();
+  const w=L.queue.shift();
+  if(!L.retried[w.w]){L.retried[w.w]=true;L.queue.push(w);}
+  showWord();
+}
+async function giveUpWord(w){
+  const fb=document.getElementById('fb');
+  fb.className='fb bad';fb.textContent='זה בסדר, נתרגל את זה שוב עוד מעט.';
+  await speak(w.w);await wait(500);
+  L.queue.shift();if(!L.retried[w.w]){L.retried[w.w]=true;L.queue.push(w);}
+  showWord();
+}
+function micWord(){
+  if(listening)return;
+  const w=L.queue[0],mic=document.getElementById('mic'),fb=document.getElementById('fb');
+  speechSynthesis.cancel();mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
+  listen(async r=>{
+    mic.classList.remove('on');
+    if(r.unsupported)return;
+    if(r.error){
+      fb.className='fb bad';fb.textContent='TRY AGAIN 🔁 '+micMsg(r);
+      document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
+      if(!isPerm(r)){L.att++;if(L.att>=3)return giveUpWord(w);}
+      return;
+    }
+    document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
+    if(wordHeard(w.w,r.alts))return wordOk();
+    L.att++;
+    fb.className='fb bad';
+    if(L.att>=3)return giveUpWord(w);
+    fb.textContent='TRY AGAIN 🔁 נסי שוב — לחצי על המיקרופון';
+    document.getElementById('syl').textContent=w.syl;
+    await speak(w.w);await wait(300);await speak(w.w,0.45);await wait(200);await speak('Try again');
+  });
+}
+async function wordOk(){
+  const w=L.queue[0],fb=document.getElementById('fb');
+  if(fb){fb.className='fb ok';fb.textContent='כל הכבוד! ⭐';}
+  if(L.att===0)L.stars++;
+  L.queue.shift();
+  await wait(900);showWord();
+}
+
+/* ---------- שלב 2: בונים משפט ---------- */
+function startBuild(){buildSentence();}
+function buildSentence(){
+  const s=L.lesson.sentences[L.si];
+  L.picked=[];L.tiles=shuffle(s.s.map((w,k)=>({w,k})));
+  drawBuild();
+  speak(s.s.join(' '));
+}
+function drawBuild(msg){
+  const s=L.lesson.sentences[L.si];
+  app.innerHTML=hdr('בונים משפט')+`<div class="card"><div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
+  <div class="row"><button class="btn" onclick="speak('${s.s.join(' ')}')">🔊 שמעי את המשפט</button></div>
+  <div class="slots" id="slots">${s.s.map((_,k)=>`<div class="slot ${L.picked[k]?'f':''}">${L.picked[k]?L.picked[k].w:''}</div>`).join('')}</div>
+  <div class="tiles">${L.tiles.map(t=>`<button class="tile ${L.picked.includes(t)?'used':''}" onclick="pickTile(${t.k})">${t.w}</button>`).join('')}</div>
+  <div class="fb ${msg?'bad':''}" id="fb">${msg||'סדרי את המילים לפי הסדר'}</div></div>`;
+}
+async function pickTile(k){
+  const s=L.lesson.sentences[L.si],t=L.tiles.find(x=>x.k===k);
+  if(L.picked.includes(t))return;
+  L.picked.push(t);speak(t.w);drawBuild();
+  if(L.picked.length===s.s.length){
+    const ok=L.picked.every((x,i)=>x.w.toLowerCase()===s.s[i].toLowerCase());
+    await wait(700);
+    if(ok){startSay();}
+    else{document.getElementById('slots').classList.add('shake');await wait(600);L.picked=[];drawBuild('כמעט! נסי לסדר שוב');}
+  }
+}
+
+/* ---------- שלב 3: אומרים משפט ---------- */
+function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();}
+function drawSay(msg,cls){
+  const s=L.lesson.sentences[L.si],text=s.s.join(' ');
+  const sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${w}</span>`).join('');
+  app.innerHTML=hdr('אומרים משפט')+`<div class="card"><div class="he">${s.he}</div><div class="sent">${sentHtml}</div>
+  <div class="row"><button class="btn" onclick="speak('${text}')">🔊 שמעי</button><button class="btn" onclick="speak('${text}',0.55)">🐢 לאט</button></div>
+  ${L.focus?`<div class="fb bad">עכשיו רק המילה: <b style="direction:ltr;display:inline-block">${L.focus}</b></div>`:''}
+  <button class="mic" id="mic" onclick="micSay()">🎤</button>
+  <div class="fb ${cls||''}" id="fb">${msg||(L.focus?'אמרי את המילה':'אמרי את כל המשפט')}</div><div class="heard" id="heard"></div>
+  <div class="row">${SR?'':'<button class="btn" onclick="sayOk()">אמרתי!</button>'}<button class="btn skip" onclick="skipSay()">⏭️ דלגי</button></div></div>`;
+}
+function skipSay(){if(listening)return;speechSynthesis.cancel();nextSentence();}
+function micSay(){
+  if(listening)return;
+  const s=L.lesson.sentences[L.si],mic=document.getElementById('mic'),fb=document.getElementById('fb');
+  speechSynthesis.cancel();mic.classList.add('on');fb.className='fb';fb.textContent='מקשיבה...';
+  listen(async r=>{
+    mic.classList.remove('on');
+    if(r.unsupported)return;
+    if(r.error){
+      fb.className='fb bad';fb.textContent='TRY AGAIN 🔁 '+micMsg(r);
+      document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
+      if(!isPerm(r)){L.satt++;if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה.','bad');await speak(s.s.join(' '));await wait(1200);nextSentence();}}
+      return;
+    }
+    document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
+    if(L.focus){
+      if(wordHeard(L.focus,r.alts)){L.focus=null;L.miss=[];drawSay('יפה! עכשיו את כל המשפט','ok');await speak(s.s.join(' '));}
+      else{
+        L.satt++;
+        if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
+        drawSay('TRY AGAIN 🔁 נסי שוב — לחצי על המיקרופון','bad');await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');
+      }
+      return;
+    }
+    const miss=missing(s.s,r.alts);
+    if(!miss.length)return sayOk();
+    L.satt++;L.miss=miss;
+    if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
+    L.focus=miss[0];
+    drawSay('TRY AGAIN 🔁 המילה האדומה לא יצאה — לחצי על המיקרופון','bad');
+    await speak(L.focus);await wait(300);await speak(L.focus,0.45);await wait(200);await speak('Try again');
+  });
+}
+async function sayOk(){
+  L.stars++;
+  const fb=document.getElementById('fb');if(fb){fb.className='fb ok';fb.textContent='מעולה! אמרת משפט שלם! 🎉';}
+  await wait(1300);nextSentence();
+}
+function nextSentence(){
+  L.si++;
+  if(L.si<L.lesson.sentences.length)return buildSentence();
+  const p=loadP(),tot=L.lesson.words.length+L.lesson.sentences.length;
+  p[L.i]=Math.max(p[L.i]||0,Math.min(L.stars,tot));saveP(p);
+  app.innerHTML=hdr('סיימנו!',false)+`<div class="card"><div class="big">🏆🐬</div><div class="he" style="font-size:1.5rem;color:var(--ink)">כל הכבוד! סיימת את שיעור ${L.lesson.title}</div>
+  <div class="big" style="font-size:2rem">${'⭐'.repeat(Math.min(L.stars,tot))}</div><div class="row"><button class="btn" onclick="home()">לשיעורים</button></div></div>`;
+}
+
+/* ---------- ריענון אוטומטי כשעולה גרסה ---------- */
+async function checkVer(){
+  if(listening)return;
+  try{
+    const base=location.href.split('#')[0].split('?')[0];
+    const t=await (await fetch(base+'?_='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/const VERSION="([^"]+)"/);
+    if(m&&m[1]!==VERSION)location.replace(base+'?v='+encodeURIComponent(m[1]));
+  }catch(e){}
+}
+setInterval(checkVer,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});
+
+home();
+</script>
+</body>
+</html>
