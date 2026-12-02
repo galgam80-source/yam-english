@@ -64,7 +64,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="2.0";
+const VERSION="2.1";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -231,7 +231,7 @@ window.addEventListener('error',e=>log('jserror',{m:String(e.message).slice(0,12
 /* ---------- זיהוי דיבור ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let listening=false;
-function listen(cb){
+function listenOnce(cb){
   if(!SR){cb({unsupported:true});return;}
   const r=new SR();r.lang='en-US';r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
   let got=false,last=null,timer=null;listening=true;
@@ -248,6 +248,15 @@ function listen(cb){
   /* שומר: אם הדפדפן לא מסיים לבד תוך 7 שניות, עוצרים בכוח */
   timer=setTimeout(()=>{log('watchdog');try{r.abort();}catch(x){}if(last&&last.length)fin({alts:last});else fin({error:'no-speech'});},7000);
   try{r.start();}catch(e){log('start-fail',{m:String(e)});fin({error:'start'});}
+}
+/* מקשיבים בסבלנות: אם לא נשמע כלום, פותחים שוב בשקט עד 9 שניות בסך הכול */
+function listen(cb){
+  const t0=Date.now();
+  const go=()=>listenOnce(r=>{
+    if(r.error==='no-speech'&&Date.now()-t0<9000){log('silent-restart');setTimeout(go,150);return;}
+    listening=false;cb(r);
+  });
+  go();
 }
 const clean=t=>t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
 const stem=t=>t.replace(/s$/,'');
@@ -338,7 +347,7 @@ function showWord(first){
   L.att=0;
   const mk=document.getElementById('mic');
   speak(w.w);const id=SPK;
-  speakDone().then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.queue[0]===w)micWord();});
+  speakDone().then(()=>wait(700)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.queue[0]===w)micWord();});
 }
 function skipWord(){
   if(listening)return;
@@ -426,7 +435,7 @@ async function pickTile(k){
 function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();
   const mk=document.getElementById('mic'),si=L.si,full=L.lesson.sentences[L.si].s.join(' ');
   speak(full);const id=SPK;
-  speakDone().then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.si===si)micSay();});}
+  speakDone().then(()=>wait(700)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.si===si)micSay();});}
 function drawSay(msg,cls){
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${w}</span>`).join('');
