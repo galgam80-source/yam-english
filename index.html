@@ -45,7 +45,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .prog{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
 .dot{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.15)}.dot.d{background:var(--kelp)}
 .slots,.tiles{direction:ltr;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
-.slot{min-width:70px;height:56px;border-radius:14px;border:3px dashed #b9a877;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;padding:0 10px}
+.slots{flex-wrap:nowrap;gap:6px}.slot{flex:1 1 0;min-width:0;max-width:110px;overflow:hidden;white-space:nowrap;height:56px;border-radius:14px;border:3px dashed #b9a877;display:flex;align-items:center;justify-content:center;font-size:inherit;font-weight:800;padding:0 2px}
 .slot.f{border:3px solid var(--sea);background:#fff}
 .tile{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-size:1.5rem;font-weight:800;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);direction:ltr}
 .tile.used{opacity:.25;pointer-events:none}
@@ -65,7 +65,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="4.1";
+const VERSION="4.2";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -617,7 +617,7 @@ function drawBuild(msg){
   const s=L.lesson.sentences[L.si];
   app.innerHTML=hdr('בונים משפט')+`<div class="card"><div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
   <div class="row"><button class="btn" onclick="speak('${s.s.join(' ')}')">🔊 לשמוע שוב</button></div>
-  <div class="slots" id="slots">${s.s.map((_,k)=>`<div class="slot ${L.picked[k]?'f':''}">${L.picked[k]?L.picked[k].w:''}</div>`).join('')}</div>
+  <div class="slots" id="slots" style="font-size:${s.s.length>=5?'.95rem':s.s.length===4?'1.15rem':'1.4rem'}">${s.s.map((_,k)=>`<div class="slot ${L.picked[k]?'f':''}">${L.picked[k]?L.picked[k].w:''}</div>`).join('')}</div>
   <div class="tiles">${L.tiles.map(t=>`<button class="tile ${L.picked.includes(t)?'used':''}" onclick="pickTile(${t.k})">${t.w}</button>`).join('')}</div>
   <div class="fb ${msg?'bad':''}" id="fb">${msg||'סדרי את המילים לפי הסדר'}</div></div>`;
 }
