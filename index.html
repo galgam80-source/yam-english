@@ -41,6 +41,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .picc{position:relative;z-index:4;width:92px;height:92px;margin:-46px auto 0;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:3.1rem;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.08)}
 .card.chat>.trw{font-size:3.4rem;line-height:1.25}
 .card.chat .en{font-size:2.8rem;margin-top:6px}
+.card.chat .en2{margin-top:12px;margin-bottom:6px}
 .mline{text-align:center;font-size:1.45rem;direction:rtl;color:#a08a74}
 .mline .en2s{direction:ltr;display:inline-block;color:#2a7fb3;font-weight:600;letter-spacing:2px}.mline .sep{color:#d3b894}
 .he.sm{font-size:1.5rem;margin:6px 0 2px}
@@ -123,11 +124,11 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.7";
+const VERSION="6.8";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
-const LESSONS=[
+const LESSONS_KIDS=[
  {title:"אוֹכֶל",icon:"🍎",
   words:[
    {w:"I",he:"אֲנִי",pic:"🙋",syl:"I"},
@@ -297,6 +298,72 @@ const LESSONS=[
 ];
 
 /* מילים שזיהוי הדיבור נוטה להבין במקומן (נשמעות דומה) */
+const LESSONS_SPORT=[
+ {title:"תנועות בסיס",icon:"🏋️",
+  words:[
+   {w:"your",he:"שלך",pic:"👉",syl:"your"},
+   {w:"lift",he:"להרים",pic:"🏋️",syl:"lift"},
+   {w:"arms",he:"ידיים",pic:"🙌",syl:"arms"},
+   {w:"legs",he:"רגליים",pic:"🦵",syl:"legs"}],
+  sentences:[{s:["Lift","your","arms"],he:"הרימי את הידיים",pic:"🏋️🙌"},
+             {s:["Lift","your","legs"],he:"הרימי את הרגליים",pic:"🏋️🦵"}]},
+ {title:"כיפוף ומתיחה",icon:"🧘",
+  words:[
+   {w:"bend",he:"לכופף",pic:"🙇",syl:"bend"},
+   {w:"stretch",he:"למתוח",pic:"🤸",syl:"stretch"},
+   {w:"knees",he:"ברכיים",pic:"🧎",syl:"knees"},
+   {w:"back",he:"גב",pic:"🔙",syl:"back"}],
+  sentences:[{s:["Bend","your","knees"],he:"כופפי את הברכיים",pic:"🙇🧎"},
+             {s:["Stretch","your","back"],he:"מתחי את הגב",pic:"🤸🔙"}]},
+ {title:"נשימה והחזקה",icon:"🌬️",
+  words:[
+   {w:"breathe",he:"לנשום",pic:"🌬️",syl:"breathe"},
+   {w:"hold",he:"להחזיק",pic:"✊",syl:"hold"},
+   {w:"relax",he:"להרפות",pic:"😌",syl:"re-lax"},
+   {w:"slowly",he:"לאט",pic:"🐢",syl:"slow-ly"}],
+  sentences:[{s:["Breathe","slowly"],he:"נשמי לאט",pic:"🌬️🐢"},
+             {s:["Hold","your","knees"],he:"החזיקי את הברכיים",pic:"✊🧎"}]},
+ {title:"חלקי הגוף",icon:"💪",
+  words:[
+   {w:"core",he:"שרירי הליבה",pic:"🎯",syl:"core"},
+   {w:"hips",he:"ירכיים",pic:"💃",syl:"hips"},
+   {w:"shoulders",he:"כתפיים",pic:"🤷",syl:"shoul-ders"},
+   {w:"neck",he:"צוואר",pic:"🦒",syl:"neck"}],
+  sentences:[{s:["Relax","your","shoulders"],he:"הרפי את הכתפיים",pic:"😌🤷"},
+             {s:["Stretch","your","neck"],he:"מתחי את הצוואר",pic:"🤸🦒"}]},
+ {title:"כיוונים",icon:"↕️",
+  words:[
+   {w:"up",he:"למעלה",pic:"⬆️",syl:"up"},
+   {w:"down",he:"למטה",pic:"⬇️",syl:"down"},
+   {w:"left",he:"שמאלה",pic:"⬅️",syl:"left"},
+   {w:"right",he:"ימינה",pic:"➡️",syl:"right"}],
+  sentences:[{s:["Stretch","your","arms","up"],he:"מתחי את הידיים למעלה",pic:"🤸🙌⬆️"},
+             {s:["Lift","your","legs","up"],he:"הרימי את הרגליים למעלה",pic:"🏋️🦵⬆️"}]},
+ {title:"חזרות ומנוחה",icon:"⏱️",
+  words:[
+   {w:"ten",he:"עשר",pic:"🔟",syl:"ten"},
+   {w:"more",he:"עוד",pic:"➕",syl:"more"},
+   {w:"rest",he:"מנוחה",pic:"🛌",syl:"rest"},
+   {w:"now",he:"עכשיו",pic:"⏱️",syl:"now"}],
+  sentences:[{s:["Ten","more"],he:"עוד עשר",pic:"🔟➕"},
+             {s:["Rest","now"],he:"נחי עכשיו",pic:"🛌⏱️"}]},
+ {title:"ציוד בסטודיו",icon:"🧘‍♀️",
+  words:[
+   {w:"mat",he:"מזרן",pic:"🧘",syl:"mat"},
+   {w:"ball",he:"כדור",pic:"🏐",syl:"ball"},
+   {w:"band",he:"גומייה",pic:"➰",syl:"band"},
+   {w:"weights",he:"משקולות",pic:"🏋️",syl:"weights"}],
+  sentences:[{s:["Hold","your","ball"],he:"החזיקי את הכדור",pic:"✊🏐"},
+             {s:["Lift","your","weights"],he:"הרימי את המשקולות",pic:"🏋️🏋️"}]},
+ {title:"עידוד",icon:"👏",
+  words:[
+   {w:"good",he:"טוב",pic:"👍",syl:"good"},
+   {w:"job",he:"עבודה",pic:"💼",syl:"job"},
+   {w:"great",he:"מצוין",pic:"🌟",syl:"great"},
+   {w:"strong",he:"חזקה",pic:"🦾",syl:"strong"}],
+  sentences:[{s:["Good","job"],he:"כל הכבוד (עבודה טובה)",pic:"👍💼"},
+             {s:["Great","job"],he:"עבודה מצוינת",pic:"🌟💼"}]}];
+let LESSONS=LESSONS_KIDS;
 const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","my","by"],
  like:["light","liked","likes","lick","lake","bike","white","life"],
  it:["its","it's","eat","at","hit","et","in"],
@@ -344,8 +411,8 @@ const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","m
  tired:["tire","tide","dried","tied","tyred","tier"],angry:["hungry","angrily","any","ankry"],scared:["scarred","scare","scarf","skirt","score","squared"],cold:["called","code","coal","cole","gold","could","colt"]};
 
 /* ---------- אחסון התקדמות ---------- */
-function loadP(){try{return JSON.parse(localStorage.getItem('yam_p')||'{}')}catch(e){return{}}}
-function saveP(p){try{localStorage.setItem('yam_p',JSON.stringify(p))}catch(e){}}
+function loadP(){try{return JSON.parse(localStorage.getItem(K('yam_p'))||'{}')}catch(e){return{}}}
+function saveP(p){try{localStorage.setItem(K('yam_p'),JSON.stringify(p))}catch(e){}}
 
 /* ---------- קול (הקראה באנגלית אמריקאית) ---------- */
 let VOICE=null;
@@ -463,6 +530,7 @@ function lev(a,b){
   for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}prev=cur;}
   return prev[n];
 }
+Object.assign(ALIKE,{lift:["left","lived","lifts","lit","lived"],bend:["ben","band","bent","vent","been"],stretch:["strict","stretched","stretches","street","stress"],knees:["needs","niece","nice","knee","knees'","needs"],arms:["arm","alms","harms","ours","ams"],legs:["lex","leggs","lags","bags","legs"],your:["you","yours","you're","yore","or"],back:["bag","pack","buck","bach","bark"],hold:["old","hole","hood","hold on","gold"],breathe:["breath","breeze","bridge","breed","breathed"],relax:["relics","relaxed","relacks","relax"],slowly:["slow","slow lee","slowly"],core:["car","cord","course","corps","court","chorus"],hips:["hip","hits","chips","ships","hips"],shoulders:["shoulder","soldiers","shoulders"],neck:["next","knack","nick","net","neck"],up:["op","uh","a","app"],down:["done","dawn","town","dan"],left:["lift","laughed","lest","lef"],right:["write","rite","bright","white","wright"],ten:["tan","then","10","tin"],more:["mall","moor","four","war","mor"],rest:["west","wrist","risk","best","wrest"],now:["no","know","how","nao"],mat:["met","map","matt","mad","mat"],ball:["bowl","bull","boll","all","ball's"],band:["ban","bend","banned","van","bands"],weights:["wait","weight","waits","ways","weighs"],good:["could","god","food","would","goods"],job:["jab","jog","john","jobs","jump","joe"],great:["grade","create","grey","greet","grate","grape"],strong:["wrong","strung","stronger","song","strongly"]});
 function tokMatch(target,tok){
   const t=target.toLowerCase();
   if(tok===t||stem(tok)===stem(t))return true;
@@ -518,10 +586,10 @@ async function doInstall(){
 /* ---------- מעקב מילים ותרגול יומי ---------- */
 const IV=[0,1,3,7]; /* ימים בין חזרות לפי רמת שליטה 0-3 */
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
-function loadW(){try{return JSON.parse(localStorage.getItem('yam_w')||'{}')}catch(e){return{}}}
-function saveW(w){try{localStorage.setItem('yam_w',JSON.stringify(w))}catch(e){}}
-function loadD(){try{const d=JSON.parse(localStorage.getItem('yam_d')||'{}');return d.day===dayNum()?d:{day:dayNum(),rounds:0}}catch(e){return{day:dayNum(),rounds:0}}}
-function saveD(d){try{localStorage.setItem('yam_d',JSON.stringify(d))}catch(e){}}
+function loadW(){try{return JSON.parse(localStorage.getItem(K('yam_w'))||'{}')}catch(e){return{}}}
+function saveW(w){try{localStorage.setItem(K('yam_w'),JSON.stringify(w))}catch(e){}}
+function loadD(){try{const d=JSON.parse(localStorage.getItem(K('yam_d'))||'{}');return d.day===dayNum()?d:{day:dayNum(),rounds:0}}catch(e){return{day:dayNum(),rounds:0}}}
+function saveD(d){try{localStorage.setItem(K('yam_d'),JSON.stringify(d))}catch(e){}}
 function updWord(word,kind){
   const W=loadW(),k=word.toLowerCase(),o=W[k]||{lv:0,last:0};
   if(kind==='good')o.lv=Math.min(3,o.lv+1);else if(kind==='bad')o.lv=Math.max(0,o.lv-1);
@@ -529,10 +597,10 @@ function updWord(word,kind){
 }
 function migrateW(){
   try{
-    if(localStorage.getItem('yam_w_mig'))return;
+    if(localStorage.getItem(K('yam_w_mig')))return;
     const P=loadP(),W=loadW();
     LESSONS.forEach((l,i)=>{if(P[i]>0)l.words.forEach(w=>{const k=w.w.toLowerCase();if(!W[k])W[k]={lv:1,last:dayNum()-1};});});
-    saveW(W);localStorage.setItem('yam_w_mig','1');
+    saveW(W);localStorage.setItem(K('yam_w_mig'),'1');
   }catch(e){}
 }
 const TR={i:"אַיי",like:"לַיְיק",apples:"אֶ-פְּלז",bananas:"בָּ-נֶ-נֶז",it:"אִט",is:"אִיז",red:"רֶד",blue:"בְּלוּ",see:"סִי",a:"אֶ",cat:"קֶט",dog:"דּוֹג",cats:"קֶטס",dogs:"דּוֹגז",
@@ -545,26 +613,30 @@ const TR={i:"אַיי",like:"לַיְיק",apples:"אֶ-פְּלז",bananas:"ב�
 function lvl(){try{return localStorage.getItem('yam_lvl')||'1';}catch(e){return'1';}}
 function trh(w){return TR[w.toLowerCase()]||w;}
 function tr(w){return trh(w).replace(/-/g,'');}
-function setLvl(v){try{localStorage.setItem('yam_lvl',v);}catch(e){}log('level',{v});home();}
+function setLvl(v){try{localStorage.setItem('yam_lvl',v);}catch(e){}applyCourse();log('level',{v});home();}
 function settings(){
   const v=lvl();
   const b=(k,t,sub)=>`<button class="lesson" onclick="setLvl('${k}')" style="${v===k?'border:4px solid #2e9e6b':''}"><span class="ic">${v===k?'✅':'⚪'}</span><span><b>${t}</b><small>${sub}</small></span></button>`;
   app.innerHTML=hdr('הגדרות')+`<div class="he" style="color:#fff;font-size:1.3rem">באיזו רמה לשחק?</div>`
    +b('1','רמה 1: אני אומרת','המילים באנגלית כתובות בעברית עם ניקוד, למשל דֶּד')
    +b('2','רמה 2: אני קוראת','המילים כתובות באנגלית, כמו שהן')
+   +b('3','רמה 3: מאמנת ספורט','מילים ומשפטים של ספורט וגוף (הרם, התכופף, מתח), באנגלית, בלי ניקוד. התקדמות נפרדת משאר הרמות')
    +`<div class="row"><button class="btn" onclick="home()">שמירה וחזרה</button></div>`;
 }
-const L1N=9;
-function loadSS(){try{return JSON.parse(localStorage.getItem('yam_s')||'{}')}catch(e){return{}}}
+let L1N=9;
+function K(k){return k+(lvl()==='3'?'3':'');}
+function applyCourse(){const sp=lvl()==='3';LESSONS=sp?LESSONS_SPORT:LESSONS_KIDS;L1N=sp?LESSONS_SPORT.length:9;}
+applyCourse();
+function loadSS(){try{return JSON.parse(localStorage.getItem(K('yam_s'))||'{}')}catch(e){return{}}}
 function layerOf(i){return i<L1N?1:2;}
 function wordStars(i){const W=loadW();return LESSONS[i].words.filter(w=>{const o=W[w.w.toLowerCase()];return o&&o.lv>=1;}).length;}
 function lessonStars(i){return wordStars(i)+Math.min(loadSS()[i]||0,LESSONS[i].sentences.length);}
 function lessonTot(i){return LESSONS[i].words.length+LESSONS[i].sentences.length;}
 function isDone(i){return lessonStars(i)>=lessonTot(i);}
 function layer2Open(){
-  try{if(localStorage.getItem('yam_l2open'))return true;}catch(e){}
+  try{if(localStorage.getItem(K('yam_l2open')))return true;}catch(e){}
   for(let i=0;i<L1N;i++)if(!isDone(i))return false;
-  try{localStorage.setItem('yam_l2open','1');}catch(e){}return true;}
+  try{localStorage.setItem(K('yam_l2open'),'1');}catch(e){}return true;}
 function lessonOpen(i){return layerOf(i)===1||layer2Open();}
 function allWords(){const a=[];LESSONS.forEach((l,li)=>l.words.forEach(w=>a.push(Object.assign({li},w))));return a;}
 function dueList(W){
@@ -630,6 +702,7 @@ function home(){
     const row=i=>{const l=LESSONS[i],st=lessonStars(i),tot=lessonTot(i),dn=st>=tot;
       const mark=dn?'<span style="font-size:1.4rem">✅</span>':'';
       return `<button class="lesson" onclick="startLearn(${i})"><span class="ic">${l.icon}</span><span><b>שיעור ${i-(layerOf(i)===2?L1N:0)+1}: ${l.title}</b><small>${'⭐'.repeat(st)}${'☆'.repeat(Math.max(0,tot-st))}</small></span>${mark}</button>`;};
+    if(lvl()==='3'){let g='<div class="he" style="margin:12px 0 4px;font-weight:700">רמה 3: מאמנת ספורט 💪</div>';for(let i=0;i<LESSONS.length;i++)g+=row(i);return g;}
     let h='<div class="he" style="margin:12px 0 4px;font-weight:700">שכבה 1</div>';
     for(let i=0;i<L1N;i++)h+=row(i);
     h+='<div class="he" style="margin:16px 0 4px;font-weight:700">שכבה 2 '+(layer2Open()?'🔓':'🔒')+'</div>';
@@ -915,9 +988,9 @@ function nextSentence(){
   if(L.daily)return dailyEnd();
   const p=loadP(),tot=L.lesson.words.length+L.lesson.sentences.length;
   p[L.i]=Math.max(p[L.i]||0,Math.min(L.stars,tot));saveP(p);
-  try{const SS=loadSS();SS[L.i]=Math.max(SS[L.i]||0,L.ss||0);localStorage.setItem('yam_s',JSON.stringify(SS));}catch(e){}
-  const wasOpen=!!localStorage.getItem('yam_l2open');
-  const unlocked=L.i<L1N&&!wasOpen&&layer2Open();
+  try{const SS=loadSS();SS[L.i]=Math.max(SS[L.i]||0,L.ss||0);localStorage.setItem(K('yam_s'),JSON.stringify(SS));}catch(e){}
+  const wasOpen=!!localStorage.getItem(K('yam_l2open'));
+  const unlocked=lvl()!=='3'&&L.i<L1N&&!wasOpen&&layer2Open();
   log('lesson-done',{i:L.i,stars:L.stars});
   app.innerHTML=hdr('סיימנו!',false)+`<div class="card"><div class="big">🏆🐬</div><div class="he" style="font-size:1.5rem;color:var(--ink)">כל הכבוד! סיימת את שיעור ${L.lesson.title}</div>
   <div class="big" style="font-size:2rem">${'⭐'.repeat(lessonStars(L.i))}${'☆'.repeat(tot-lessonStars(L.i))}</div>${isDone(L.i)?'<div class="he" style="font-size:1.3rem">✅ השיעור מושלם!</div>':'<div class="he" style="font-size:1.1rem">כוכב ריק = מילה או משפט שנתרגל עוד. בתרגול של היום הם יתמלאו 😊</div>'}${unlocked?'<div class="he" style="font-size:1.4rem;color:#b8860b">🔓 נפתחה שכבה 2! שיעורים חדשים מחכים לך</div>':''}<div class="row"><button class="btn" onclick="home()">לשיעורים</button></div></div>`;
