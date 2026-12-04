@@ -123,7 +123,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.6";
+const VERSION="6.7";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -382,14 +382,14 @@ function setTalk(b){TALK=b;paintDol();}
 const PRAISE=['Great!','Yes!','Nice!','Good job!','Wow!','Super!'];
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 let SPK=0;
-function speak(text,rate){
+function speak(text,rate,lang){
   if(rate===undefined)rate=/\s/.test(text)?0.72:0.9;
   SPK++;setTalk(true);
   const pr=new Promise(res=>{
     if(!('speechSynthesis' in window)) return res();
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=rate;u.pitch=1.05;
+    u.lang=lang||'en-US';if(VOICE&&!lang)u.voice=VOICE;u.rate=rate;u.pitch=1.05;
     const fin=()=>{if(SPK===my)setTalk(false);res();};const my=SPK;
     u.onend=fin;u.onerror=fin;
     setTimeout(fin,9000);
@@ -761,12 +761,71 @@ async function pickHear(k){
     if(document.getElementById('fb')!==fb)return;
     H.i++;
     if(H.i<H.items.length)return drawHear();
-    return H.mode==='w'?startBuild():nextSentence();
+    return H.mode==='w'?startAsk():nextSentence();
   }
   H.wrong++;log('hear-miss',{s:it.say,pick:H.opts[k]});
   b.classList.add('bad');b.disabled=true;setMood('oops');fb.className='fb bad';fb.textContent='לא נורא, נסי שוב 🙂';
   if(H.wrong>=2){const cb=document.getElementById('opt'+H.opts.indexOf(it.he));if(cb)cb.classList.add('hint');}
   HBUSY=true;await speak(it.say);HBUSY=false;
+}
+/* ===== תרגול הפוך 2: המחשב שואל בעברית, ים אומרת באנגלית ===== */
+const plainHe=t=>t.replace(/[\u0591-\u05C7]/g,'');
+const speakHe=t=>speak(t,0.9,'he-IL');
+function startAsk(){
+  const c=shuffle(L.lesson.words.filter(w=>!/[\/(]/.test(w.he))).slice(0,2);
+  if(!c.length)return startBuild();
+  L.ask={items:c,i:0,att:0};drawAsk();
+}
+function drawAsk(){
+  const A=L.ask,w=A.items[A.i];A.att=0;
+  log('ask-show',{w:w.w});
+  app.innerHTML=hdr('איך אומרים?')+`${dolphy()}<div class="card chat"><div class="picc">${w.pic}</div><div class="he sm">${w.he}</div><div class="mline">איך אומרים את זה באנגלית?</div><div class="en2" id="rev" style="min-height:1.6rem"></div>
+  <div class="act"><button class="rb" onclick="speakHe('איך אומרים ${plainHe(w.he)} באנגלית?')">🔊</button><button class="mic" id="mic" onclick="micAsk()">🎤</button><button class="rb skip" onclick="skipAsk()">⏭️</button></div>
+  <div class="fb" id="fb">לחצי על המיקרופון ואמרי באנגלית</div><div class="heard" id="heard"></div>
+  ${SR?'':'<div class="row"><button class="btn" onclick="askOk()">אמרתי!</button></div>'}</div>`;
+  const mk=document.getElementById('mic'),idx=A.i;
+  speakHe('איך אומרים '+plainHe(w.he)+' באנגלית?');const id=SPK;
+  speakDone().then(()=>wait(400)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.ask===A&&A.i===idx)return beep().then(()=>wait(250)).then(()=>{if(SPK===id&&!listening&&document.getElementById('mic')===mk)micAsk(true);});});
+}
+async function askNext(w,ok){
+  const A=L.ask,rev=document.getElementById('rev'),fb=document.getElementById('fb');
+  if(rev)rev.textContent=w.w;
+  if(ok){setMood('happy');await wait(300);await speak(w.w);await speak(praise());await wait(900);}
+  else{await speak(w.w);await wait(900);}
+  if(document.getElementById('fb')!==fb)return;
+  A.i++;
+  if(A.i<A.items.length)return drawAsk();
+  startBuild();
+}
+function askOk(){const A=L.ask;log('ask-ok',{w:A.items[A.i].w,manual:1});askNext(A.items[A.i],true);}
+function skipAsk(){if(listening)return;speechSynthesis.cancel();const A=L.ask;askNext(A.items[A.i],false);}
+function micAsk(auto,go){
+  if(listening||PRESS)return;
+  if(!auto&&!go)return pressBeep(()=>micAsk(false,true));
+  const A=L.ask,w=A.items[A.i],mic=document.getElementById('mic'),fb=document.getElementById('fb');
+  if(!mic)return;
+  speechSynthesis.cancel();mic.classList.remove('ready');mic.classList.add('on');fb.className='fb';fb.textContent=auto?'🎤 עכשיו תורך! אמרי באנגלית':'מקשיבה...';
+  log('ask-listen',{w:w.w,att:A.att,auto:!!auto});
+  const same=()=>document.getElementById('mic')===mic;
+  listen(async r=>{
+    mic.classList.remove('on');
+    if(r.unsupported)return;
+    let ok=false;
+    if(r.error){
+      document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
+      if(isPerm(r)){fb.className='fb bad';fb.textContent=micMsg(r);return;}
+    }else{
+      document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
+      ok=wordHeard(w.w,r.alts);
+    }
+    if(ok){log('ask-ok',{w:w.w});fb.className='fb ok';fb.textContent='כל הכבוד! ⭐';return askNext(w,true);}
+    log('ask-miss',{w:w.w,heard:r.alts?r.alts[0]:''});setMood('oops');
+    A.att++;fb.className='fb bad';
+    if(A.att>=3){fb.textContent='זה בסדר, ככה אומרים:';return askNext(w,false);}
+    fb.textContent='TRY AGAIN 🔁 לחצי על הכפתור, חכי לצפצוף ואמרי';
+    await speak(w.w);await wait(300);await speak(w.w,0.45);await wait(200);await speak('Try again');
+    if(same())mic.classList.add('ready');
+  },true);
 }
 function startBuild(){if(!L.lesson.sentences.length){L.si=0;return nextSentence();}buildSentence();}
 function buildSentence(){
