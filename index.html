@@ -26,6 +26,24 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .lesson .ic{font-size:2.6rem}
 .lesson b{display:block;font-size:1.6rem;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;line-height:1.7}
 .lesson small{color:#5a6c74}
+.dolw{text-align:center;height:118px;margin:-6px 0 2px}.dol{width:134px;height:117px;overflow:visible}
+.dol .eh,.dol .ob,.dol .sw,.dol .lw{display:none}
+.dol.happy .eo{display:none}.dol.happy .eh{display:inline}
+.dol.oops .ob,.dol.oops .sw{display:inline}
+.dol.listen .lw{display:inline;animation:lw 1s ease-in-out infinite}
+.dol .mo{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.08)}
+.dol.happy .mo{transform:scaleY(.55)}
+.dol.talk .mo{animation:dtalk .5s ease-in-out infinite}
+.dol .ey{transform-box:fill-box;transform-origin:center;animation:dblink 4s infinite}
+.dol .bobg{animation:dbob 2.4s ease-in-out infinite}
+.dol.happy .bobg{animation:dhop .5s ease-in-out infinite}
+.dol.oops .hd{transform:rotate(-5deg);transform-origin:50% 95%}
+@keyframes dtalk{0%,100%{transform:scaleY(.12)}50%{transform:scaleY(1)}}
+@keyframes dblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes dbob{50%{transform:translateY(-3px)}}
+@keyframes dhop{50%{transform:translateY(-9px)}}
+@keyframes lw{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dol *{animation:none!important}}
 .pic{font-size:7rem;text-align:center;line-height:1.1;margin:4px 0}
 .trw{direction:rtl;text-align:center;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;font-weight:800;font-size:4.2rem;line-height:1.5}
 .en2{direction:ltr;text-align:center;color:#8a999f;font-size:1.3rem;margin-top:-6px}
@@ -68,7 +86,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="5.5";
+const VERSION="6.0";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -299,16 +317,42 @@ function pickVoice(){
   VOICE=v.find(x=>/google/i.test(x.name))||v.find(x=>/female|samantha|aria|jenny/i.test(x.name))||v[0]||null;
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function dolphy(){MOOD='idle';TALK=false;return `<div class="dolw"><svg class="dol idle" viewBox="0 0 200 175" role="img" aria-label="דולפי"><defs>
+<radialGradient id="dg1" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#b4eafd"/><stop offset=".5" stop-color="#47b0e6"/><stop offset="1" stop-color="#2271a6"/></radialGradient>
+<radialGradient id="dg2" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#f2fcff"/><stop offset=".6" stop-color="#b5e4f7"/><stop offset="1" stop-color="#7bbad9"/></radialGradient>
+<radialGradient id="dg4" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a8aa8"/><stop offset="1" stop-color="#10283a"/></radialGradient></defs>
+<g class="bobg"><g class="hd">
+<path d="M96 36 Q124 10 136 48 Q114 38 96 46Z" fill="#2a7fb3"/><path d="M100 38 q-10 -18 5 -24 q10 2 4 12" fill="none" stroke="#2a7fb3" stroke-width="5" stroke-linecap="round"/>
+<circle cx="100" cy="94" r="58" fill="url(#dg1)"/><ellipse cx="100" cy="126" rx="35" ry="20" fill="url(#dg2)"/>
+<ellipse cx="72" cy="56" rx="24" ry="11" fill="#fff" opacity=".38" transform="rotate(-25 72 56)"/>
+<g class="eo"><circle cx="76" cy="86" r="17" fill="#fff"/><circle cx="124" cy="86" r="17" fill="#fff"/>
+<g class="ey"><circle cx="78" cy="88" r="11" fill="url(#dg4)"/><circle cx="122" cy="88" r="11" fill="url(#dg4)"/></g>
+<circle cx="82" cy="83" r="4.5" fill="#fff"/><circle cx="126" cy="83" r="4.5" fill="#fff"/><circle cx="74" cy="93" r="2" fill="#fff"/><circle cx="118" cy="93" r="2" fill="#fff"/></g>
+<g class="eh" fill="none" stroke="#12283a" stroke-width="5.5" stroke-linecap="round"><path d="M62 90 Q76 70 90 90"/><path d="M110 90 Q124 70 138 90"/></g>
+<g class="ob" fill="none" stroke="#12283a" stroke-width="4" stroke-linecap="round"><path d="M62 64 L90 72"/><path d="M138 64 L110 72"/></g>
+<circle cx="56" cy="112" r="9" fill="#ff8fab" opacity=".55"/><circle cx="144" cy="112" r="9" fill="#ff8fab" opacity=".55"/>
+<g class="mo"><path d="M76 126 Q100 156 124 126Z" fill="#5e1f2c"/><ellipse cx="100" cy="140" rx="10" ry="5" fill="#ee7089"/></g>
+<path d="M74 124 Q100 150 126 124" fill="none" stroke="#5e1f2c" stroke-width="4" stroke-linecap="round"/>
+<path class="sw" d="M150 60 q-6 10 0 14 q6 -4 0 -14z" fill="#7ec8ee"/>
+<g class="lw" fill="none" stroke="#2e9e6b" stroke-width="4" stroke-linecap="round"><path d="M164 70 q10 14 0 28"/><path d="M176 62 q16 22 0 44"/><path d="M36 70 q-10 14 0 28"/><path d="M24 62 q-16 22 0 44"/></g>
+</g></g></svg></div>`;}
+let MOOD='idle',TALK=false;
+function paintDol(){document.querySelectorAll('.dol').forEach(e=>e.setAttribute('class','dol '+MOOD+(TALK?' talk':'')));}
+function setMood(m){MOOD=m;paintDol();}
+function setTalk(b){TALK=b;paintDol();}
+const PRAISE=['Great!','Yes!','Nice!','Good job!','Wow!','Super!'];
+const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 let SPK=0;
 function speak(text,rate=0.9){
-  SPK++;
+  SPK++;setTalk(true);
   const pr=new Promise(res=>{
     if(!('speechSynthesis' in window)) return res();
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
     u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=rate;u.pitch=1.05;
-    u.onend=res;u.onerror=res;
-    setTimeout(res,6000);
+    const fin=()=>{if(SPK===my)setTalk(false);res();};const my=SPK;
+    u.onend=fin;u.onerror=fin;
+    setTimeout(fin,6000);
     speechSynthesis.speak(u);
   });
   LASTSP=pr;return pr;
@@ -336,8 +380,8 @@ let listening=false;
 function listenOnce(cb){
   if(!SR){cb({unsupported:true});return;}
   const r=new SR();r.lang='en-US';r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
-  let got=false,last=null,timer=null;listening=true;
-  const fin=x=>{if(got)return;got=true;clearTimeout(timer);listening=false;log('heard',x.error?{err:x.error}:{alts:x.alts.slice(0,3)});cb(x);};
+  let got=false,last=null,timer=null;listening=true;setTalk(false);setMood('listen');
+  const fin=x=>{if(got)return;got=true;clearTimeout(timer);listening=false;setMood('idle');log('heard',x.error?{err:x.error}:{alts:x.alts.slice(0,3)});cb(x);};
   const collect=res=>{const alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript.toLowerCase().trim());return alts;};
   r.onstart=()=>log('listen-start');
   r.onresult=e=>{
@@ -566,7 +610,7 @@ function showWord(first){
   if(!L.queue.length)return startBuild();
   const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
   app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
-  <div class="card"><div class="pic">${w.pic}</div>${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="en2">${w.w}</div>`:`<div class="en">${w.w}</div>`}<div class="he">${w.he}</div><div class="syl" id="syl"></div>
+  <div class="card">${dolphy()}<div class="pic">${w.pic}</div>${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="en2">${w.w}</div>`:`<div class="en">${w.w}</div>`}<div class="he">${w.he}</div><div class="syl" id="syl"></div>
   <div class="row"><button class="btn" onclick="speak('${w.w}')">🔊 לשמוע שוב</button></div>
   <button class="mic" id="mic" onclick="micWord()">🎤</button>
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
@@ -617,7 +661,7 @@ function micWord(auto,go){
     }
     document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
     if(wordHeard(w.w,r.alts)){log('word-ok',{w:w.w});return wordOk();}
-    log('word-miss',{w:w.w,heard:r.alts[0]});
+    log('word-miss',{w:w.w,heard:r.alts[0]});setMood('oops');
     L.att++;
     fb.className='fb bad';
     if(L.att>=3)return giveUpWord(w);
@@ -633,7 +677,7 @@ async function wordOk(){
   if(L.att===0)L.stars++;
   updWord(w.w,L.att===0?'good':'ok');
   L.queue.shift();
-  await wait(900);showWord();
+  setMood('happy');await Promise.all([speak(praise()),wait(1100)]);showWord();
 }
 
 /* ---------- שלב 2: בונים משפט ---------- */
@@ -647,7 +691,7 @@ function buildSentence(){
 function tw(w){return lvl()==='1'?`<span><span class="trw">${tr(w)}</span><small>${w}</small></span>`:w;}
 function drawBuild(msg){
   const s=L.lesson.sentences[L.si];
-  app.innerHTML=hdr('בונים משפט')+`<div class="card"><div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
+  app.innerHTML=hdr('בונים משפט')+`<div class="card">${dolphy()}<div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
   <div class="row"><button class="btn" onclick="speak('${s.s.join(' ')}')">🔊 לשמוע שוב</button></div>
   <div class="slots" id="slots" style="${lvl()==='1'?'direction:rtl;':''}font-size:${s.s.length>=5?'.95rem':s.s.length===4?'1.15rem':'1.4rem'}">${s.s.map((_,k)=>`<div class="slot ${L.picked[k]?'f':''}">${L.picked[k]?tw(L.picked[k].w):''}</div>`).join('')}</div>
   <div class="tiles">${L.tiles.map(t=>`<button class="tile ${L.picked.includes(t)?'used':''}" onclick="pickTile(${t.k})">${tw(t.w)}</button>`).join('')}</div>
@@ -673,7 +717,7 @@ function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();
 function drawSay(msg,cls){
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const l1=lvl()==='1',sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${l1?tr(w):w}</span>`).join('');
-  app.innerHTML=hdr('אומרים משפט')+`<div class="card"><div class="he">${s.he}</div><div class="sent" style="${l1?'direction:rtl;font-family:Noto Sans Hebrew,Rubik,Arial,sans-serif':''}">${sentHtml}</div>${l1?`<div class="en2">${text}</div>`:''}
+  app.innerHTML=hdr('אומרים משפט')+`<div class="card">${dolphy()}<div class="he">${s.he}</div><div class="sent" style="${l1?'direction:rtl;font-family:Noto Sans Hebrew,Rubik,Arial,sans-serif':''}">${sentHtml}</div>${l1?`<div class="en2">${text}</div>`:''}
   <div class="row"><button class="btn" onclick="speak('${text}')">🔊 לשמוע שוב</button></div>
   ${L.focus?`<div class="fb bad">עכשיו רק המילה: <b style="direction:ltr;display:inline-block">${L.focus}</b></div>`:''}
   <button class="mic" id="mic" onclick="micSay()">🎤</button>
@@ -705,7 +749,7 @@ function micSay(auto,go){
     document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
     const miss=missing(s.s,r.alts);
     if(!miss.length){log('say-ok');return sayOk();}
-    log('say-miss',{miss,heard:r.alts[0]});
+    log('say-miss',{miss,heard:r.alts[0]});setMood('oops');
     L.satt++;L.miss=miss;
     if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה. נחזור לזה בפעם אחרת.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
     L.focus=null;
@@ -717,7 +761,7 @@ function micSay(auto,go){
 async function sayOk(){
   L.stars++;if(!L.daily)L.ss=(L.ss||0)+1;
   const fb=document.getElementById('fb');if(fb){fb.className='fb ok';fb.textContent='מעולה! אמרת משפט שלם! 🎉';}
-  await wait(1300);nextSentence();
+  setMood('happy');await Promise.all([speak(praise()),wait(1300)]);nextSentence();
 }
 function nextSentence(){
   L.si++;
