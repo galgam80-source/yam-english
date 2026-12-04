@@ -26,7 +26,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .lesson .ic{font-size:2.6rem}
 .lesson b{display:block;font-size:1.6rem;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;line-height:1.7}
 .lesson small{color:#5a6c74}
-.sea{position:relative;height:215px;border-radius:26px 26px 0 0;overflow:hidden;background:#4fc3d6;margin-top:4px}
+.sea{position:relative;height:172px;border-radius:26px 26px 0 0;overflow:hidden;background:#4fc3d6;margin-top:4px}
 .sea .bg{position:absolute;inset:0;width:100%;height:100%}
 .sea .wv{animation:dwv 5s ease-in-out infinite}
 @keyframes dwv{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
@@ -34,8 +34,21 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 @keyframes dsw{0%,100%{transform:translate(-12px,0)}50%{transform:translate(12px,-14px)}}
 .sea .sb{position:absolute;top:12px;right:16px;left:16px;z-index:3;background:#fff;border-radius:18px;padding:6px 14px;font-size:2rem;font-weight:800;color:#7a3b12;text-align:center;line-height:1.35}
 .sea .sb.he2{font-size:1.5rem;font-weight:600;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif}
-.dolw{position:absolute;bottom:4px;left:0;right:0;text-align:center;z-index:2;height:128px}.dol{width:150px;height:131px;overflow:visible}
-.card.chat{border-radius:0 0 26px 26px;background:#fff3dc}
+.dolw{position:absolute;bottom:58px;left:0;right:0;text-align:center;z-index:2;height:100px}.dol{width:114px;height:100px;overflow:visible}
+.card.chat{margin-top:-2px;border-radius:0 0 26px 26px;background:#fff3dc;padding:0 14px 14px}
+.card.chat.nopic{padding-top:10px}
+.picc.w{width:fit-content;min-width:92px;padding:0 20px;border-radius:46px;font-size:2rem}
+.picc{position:relative;z-index:4;width:92px;height:92px;margin:-46px auto 0;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:3.1rem;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.card.chat .trw{font-size:3.4rem;line-height:1.25}
+.card.chat .en{font-size:2.8rem;margin-top:6px}
+.mline{text-align:center;font-size:1.45rem;direction:rtl;color:#a08a74}
+.mline .en2s{direction:ltr;display:inline-block;color:#2a7fb3;font-weight:600;letter-spacing:2px}.mline .sep{color:#d3b894}
+.he.sm{font-size:1.5rem;margin:6px 0 2px}
+.act{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 4px}
+.act .mic{width:76px;height:76px;font-size:2.1rem;margin:0}
+.rb{width:50px;height:50px;border-radius:50%;border:0;background:var(--foam);color:var(--deep);font-size:1.35rem;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:0}
+.rb:active{transform:translateY(2px)}
+.card.chat .fb{min-height:2.2rem;font-size:1.05rem;margin-top:2px}
 @media (prefers-reduced-motion:reduce){.sea .bu,.sea .wv{animation:none}}
 .dol .eh,.dol .ob,.dol .sw,.dol .lw{display:none}
 .dol.happy .eo{display:none}.dol.happy .eh{display:inline}
@@ -96,7 +109,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.1";
+const VERSION="6.2";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -327,8 +340,8 @@ function pickVoice(){
   VOICE=v.find(x=>/google/i.test(x.name))||v.find(x=>/female|samantha|aria|jenny/i.test(x.name))||v[0]||null;
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-const SEABG=`<svg class="bg" viewBox="0 0 270 215" preserveAspectRatio="none" aria-hidden="true"><rect width="270" height="215" fill="#4fc3d6"/><path d="M40 0 L90 0 L60 215 L0 215Z" fill="#8fe0ea" opacity=".35"/><path d="M150 0 L200 0 L220 215 L140 215Z" fill="#8fe0ea" opacity=".3"/><path d="M0 194 q40 -14 80 -2 t90 0 t100 -6 V215 H0Z" fill="#f2d9a0"/><g class="wv"><path d="M30 202 q-8 -26 2 -44 q4 18 6 24 q4 -22 12 -34 q-2 26 -6 54Z" fill="#3fa77a"/><path d="M230 204 q8 -22 0 -40 q-6 14 -8 22 q-4 -16 -12 -26 q2 22 6 44Z" fill="#3fa77a"/></g><circle cx="120" cy="202" r="6" fill="#ff9a8a"/><path d="M168 206 l8 -10 l8 10Z" fill="#ffd0a0"/></svg><span class="bu" style="width:18px;height:18px;left:22px;top:90px"></span><span class="bu" style="width:10px;height:10px;left:46px;top:130px;animation-delay:-1s"></span><span class="bu" style="width:14px;height:14px;right:26px;top:96px;animation-delay:-2s"></span><span class="bu" style="width:9px;height:9px;right:52px;top:140px;animation-delay:-3s"></span><span class="bu" style="width:12px;height:12px;left:18px;top:60px;animation-delay:-1.5s"></span><span class="bu" style="width:16px;height:16px;right:16px;top:60px;animation-delay:-.5s"></span>`;
-function dolphy(txt,he){MOOD='idle';TALK=false;return `<div class="sea">${SEABG}<div class="sb${he?' he2':''}" dir="auto">${txt||''}</div><div class="dolw"><svg class="dol idle" viewBox="0 0 200 175" role="img" aria-label="דולפי"><defs>
+const SEABG=`<svg class="bg" viewBox="0 0 270 160" preserveAspectRatio="none" aria-hidden="true"><rect width="270" height="160" fill="#4fc3d6"/><path d="M40 0 L90 0 L60 160 L0 160Z" fill="#8fe0ea" opacity=".35"/><path d="M150 0 L200 0 L220 160 L140 160Z" fill="#8fe0ea" opacity=".3"/><g transform="translate(0,-56)"><g class="wv"><path d="M30 202 q-8 -26 2 -44 q4 18 6 24 q4 -22 12 -34 q-2 26 -6 54Z" fill="#3fa77a"/><path d="M230 204 q8 -22 0 -40 q-6 14 -8 22 q-4 -16 -12 -26 q2 22 6 44Z" fill="#3fa77a"/></g></g><path d="M0 136 Q34 122 68 136 T135 136 T203 136 T270 136 V160 H0Z" fill="#fff3dc"/></svg><span class="bu" style="width:18px;height:18px;left:22px;top:70px"></span><span class="bu" style="width:10px;height:10px;left:46px;top:104px"></span><span class="bu" style="width:14px;height:14px;right:26px;top:76px"></span><span class="bu" style="width:9px;height:9px;right:52px;top:108px"></span><span class="bu" style="width:12px;height:12px;left:18px;top:40px"></span><span class="bu" style="width:16px;height:16px;right:16px;top:40px"></span>`;
+function dolphy(txt,he){MOOD='idle';TALK=false;return `<div class="sea">${SEABG}${txt?`<div class="sb${he?' he2':''}" dir="auto">${txt}</div>`:''}<div class="dolw"><svg class="dol idle" viewBox="0 0 200 175" role="img" aria-label="דולפי"><defs>
 <radialGradient id="dg1" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#b4eafd"/><stop offset=".5" stop-color="#47b0e6"/><stop offset="1" stop-color="#2271a6"/></radialGradient>
 <radialGradient id="dg2" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#f2fcff"/><stop offset=".6" stop-color="#b5e4f7"/><stop offset="1" stop-color="#7bbad9"/></radialGradient>
 <radialGradient id="dg4" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a8aa8"/><stop offset="1" stop-color="#10283a"/></radialGradient></defs>
@@ -621,11 +634,11 @@ function showWord(first){
   if(!L.queue.length)return startBuild();
   const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
   app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
-  ${dolphy(w.w)}<div class="card chat"><div class="pic">${w.pic}</div>${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="en2">${w.w}</div>`:`<div class="en">${w.w}</div>`}<div class="he">${w.he}</div><div class="syl" id="syl"></div>
-  <div class="row"><button class="btn" onclick="speak('${w.w}')">🔊 לשמוע שוב</button></div>
-  <button class="mic" id="mic" onclick="micWord()">🎤</button>
+  ${dolphy()}<div class="card chat"><div class="picc">${w.pic}</div>
+  ${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="mline"><span class="en2s">${w.w}</span><span class="sep"> ~ </span><span>${w.he}</span></div>`:`<div class="en">${w.w}</div><div class="mline">${w.he}</div>`}<div class="syl" id="syl"></div>
+  <div class="act"><button class="rb" onclick="speak('${w.w}')">🔊</button><button class="mic" id="mic" onclick="micWord()">🎤</button><button class="rb skip" onclick="skipWord()">⏭️</button></div>
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
-  <div class="row">${SR?'':'<button class="btn" onclick="wordOk()">אמרתי!</button>'}<button class="btn skip" onclick="skipWord()">⏭️ דלגי</button></div></div>`;
+  ${SR?'':'<div class="row"><button class="btn" onclick="wordOk()">אמרתי!</button></div>'}</div>`;
   L.att=0;
   const mk=document.getElementById('mic');
   speak(w.w);const id=SPK;
@@ -688,7 +701,7 @@ async function wordOk(){
   if(L.att===0)L.stars++;
   updWord(w.w,L.att===0?'good':'ok');
   L.queue.shift();
-  setMood('happy');await Promise.all([speak(praise()),wait(1100)]);showWord();
+  setMood('happy');await wait(400);await speak(praise());await wait(1000);showWord();
 }
 
 /* ---------- שלב 2: בונים משפט ---------- */
@@ -702,8 +715,8 @@ function buildSentence(){
 function tw(w){return lvl()==='1'?`<span><span class="trw">${tr(w)}</span><small>${w}</small></span>`:w;}
 function drawBuild(msg){
   const s=L.lesson.sentences[L.si];
-  app.innerHTML=hdr('בונים משפט')+`${dolphy(s.he,1)}<div class="card chat"><div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
-  <div class="row"><button class="btn" onclick="speak('${s.s.join(' ')}')">🔊 לשמוע שוב</button></div>
+  app.innerHTML=hdr('בונים משפט')+`${dolphy()}<div class="card chat"><div class="picc w">${s.pic}</div><div class="he sm">${s.he}</div>
+  <div class="row" style="margin:4px 0"><button class="rb" onclick="speak('${s.s.join(' ')}')">🔊</button></div>
   <div class="slots" id="slots" style="${lvl()==='1'?'direction:rtl;':''}font-size:${s.s.length>=5?'.95rem':s.s.length===4?'1.15rem':'1.4rem'}">${s.s.map((_,k)=>`<div class="slot ${L.picked[k]?'f':''}">${L.picked[k]?tw(L.picked[k].w):''}</div>`).join('')}</div>
   <div class="tiles">${L.tiles.map(t=>`<button class="tile ${L.picked.includes(t)?'used':''}" onclick="pickTile(${t.k})">${tw(t.w)}</button>`).join('')}</div>
   <div class="fb ${msg?'bad':''}" id="fb">${msg||'סדרי את המילים לפי הסדר'}</div></div>`;
@@ -728,12 +741,11 @@ function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();
 function drawSay(msg,cls){
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const l1=lvl()==='1',sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${l1?tr(w):w}</span>`).join('');
-  app.innerHTML=hdr('אומרים משפט')+`${dolphy(text)}<div class="card chat"><div class="he">${s.he}</div><div class="sent" style="${l1?'direction:rtl;font-family:Noto Sans Hebrew,Rubik,Arial,sans-serif':''}">${sentHtml}</div>${l1?`<div class="en2">${text}</div>`:''}
-  <div class="row"><button class="btn" onclick="speak('${text}')">🔊 לשמוע שוב</button></div>
+  app.innerHTML=hdr('אומרים משפט')+`${dolphy()}<div class="card chat nopic"><div class="he sm">${s.he}</div><div class="sent" style="${l1?'direction:rtl;font-family:Noto Sans Hebrew,Rubik,Arial,sans-serif':''}">${sentHtml}</div>${l1?`<div class="en2">${text}</div>`:''}
   ${L.focus?`<div class="fb bad">עכשיו רק המילה: <b style="direction:ltr;display:inline-block">${L.focus}</b></div>`:''}
-  <button class="mic" id="mic" onclick="micSay()">🎤</button>
+  <div class="act"><button class="rb" onclick="speak('${text}')">🔊</button><button class="mic" id="mic" onclick="micSay()">🎤</button><button class="rb skip" onclick="skipSay()">⏭️</button></div>
   <div class="fb ${cls||''}" id="fb">${msg||(L.focus?'אמרי את המילה':'אמרי את כל המשפט')}</div><div class="heard" id="heard"></div>
-  <div class="row">${SR?'':'<button class="btn" onclick="sayOk()">אמרתי!</button>'}<button class="btn skip" onclick="skipSay()">⏭️ דלגי</button></div></div>`;
+  ${SR?'':'<div class="row"><button class="btn" onclick="sayOk()">אמרתי!</button></div>'}</div>`;
 }
 function skipSay(){if(listening)return;speechSynthesis.cancel();nextSentence();}
 function micSay(auto,go){
@@ -772,7 +784,7 @@ function micSay(auto,go){
 async function sayOk(){
   L.stars++;if(!L.daily)L.ss=(L.ss||0)+1;
   const fb=document.getElementById('fb');if(fb){fb.className='fb ok';fb.textContent='מעולה! אמרת משפט שלם! 🎉';}
-  setMood('happy');await Promise.all([speak(praise()),wait(1300)]);nextSentence();
+  setMood('happy');await wait(400);await speak(praise());await wait(1100);nextSentence();
 }
 function nextSentence(){
   L.si++;
