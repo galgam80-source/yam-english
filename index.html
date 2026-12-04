@@ -26,10 +26,20 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .lesson .ic{font-size:2.6rem}
 .lesson b{display:block;font-size:1.6rem;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;line-height:1.7}
 .lesson small{color:#5a6c74}
-.dolw{text-align:center;height:118px;margin:-6px 0 2px}.dol{width:134px;height:117px;overflow:visible}
+.sea{position:relative;height:215px;border-radius:26px 26px 0 0;overflow:hidden;background:#4fc3d6;margin-top:4px}
+.sea .bg{position:absolute;inset:0;width:100%;height:100%}
+.sea .wv{animation:dwv 5s ease-in-out infinite}
+@keyframes dwv{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+.sea .bu{position:absolute;border-radius:50%;background:#fff;opacity:.6;z-index:1;animation:dsw 4s ease-in-out infinite}
+@keyframes dsw{0%,100%{transform:translate(-12px,0)}50%{transform:translate(12px,-14px)}}
+.sea .sb{position:absolute;top:12px;right:16px;left:16px;z-index:3;background:#fff;border-radius:18px;padding:6px 14px;font-size:2rem;font-weight:800;color:#7a3b12;text-align:center;line-height:1.35}
+.sea .sb.he2{font-size:1.5rem;font-weight:600;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif}
+.dolw{position:absolute;bottom:4px;left:0;right:0;text-align:center;z-index:2;height:128px}.dol{width:150px;height:131px;overflow:visible}
+.card.chat{border-radius:0 0 26px 26px;background:#fff3dc}
+@media (prefers-reduced-motion:reduce){.sea .bu,.sea .wv{animation:none}}
 .dol .eh,.dol .ob,.dol .sw,.dol .lw{display:none}
 .dol.happy .eo{display:none}.dol.happy .eh{display:inline}
-.dol.oops .ob,.dol.oops .sw{display:inline}
+.dol.oops .ob{display:inline}
 .dol.listen .lw{display:inline;animation:lw 1s ease-in-out infinite}
 .dol .mo{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.08)}
 .dol.happy .mo{transform:scaleY(.55)}
@@ -37,7 +47,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .dol .ey{transform-box:fill-box;transform-origin:center;animation:dblink 4s infinite}
 .dol .bobg{animation:dbob 2.4s ease-in-out infinite}
 .dol.happy .bobg{animation:dhop .5s ease-in-out infinite}
-.dol.oops .hd{transform:rotate(-5deg);transform-origin:50% 95%}
+.dol.oops .hd{transform:rotate(-3deg);transform-origin:50% 95%}
 @keyframes dtalk{0%,100%{transform:scaleY(.12)}50%{transform:scaleY(1)}}
 @keyframes dblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes dbob{50%{transform:translateY(-3px)}}
@@ -86,7 +96,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.0";
+const VERSION="6.1";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -317,7 +327,8 @@ function pickVoice(){
   VOICE=v.find(x=>/google/i.test(x.name))||v.find(x=>/female|samantha|aria|jenny/i.test(x.name))||v[0]||null;
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-function dolphy(){MOOD='idle';TALK=false;return `<div class="dolw"><svg class="dol idle" viewBox="0 0 200 175" role="img" aria-label="דולפי"><defs>
+const SEABG=`<svg class="bg" viewBox="0 0 270 215" preserveAspectRatio="none" aria-hidden="true"><rect width="270" height="215" fill="#4fc3d6"/><path d="M40 0 L90 0 L60 215 L0 215Z" fill="#8fe0ea" opacity=".35"/><path d="M150 0 L200 0 L220 215 L140 215Z" fill="#8fe0ea" opacity=".3"/><path d="M0 194 q40 -14 80 -2 t90 0 t100 -6 V215 H0Z" fill="#f2d9a0"/><g class="wv"><path d="M30 202 q-8 -26 2 -44 q4 18 6 24 q4 -22 12 -34 q-2 26 -6 54Z" fill="#3fa77a"/><path d="M230 204 q8 -22 0 -40 q-6 14 -8 22 q-4 -16 -12 -26 q2 22 6 44Z" fill="#3fa77a"/></g><circle cx="120" cy="202" r="6" fill="#ff9a8a"/><path d="M168 206 l8 -10 l8 10Z" fill="#ffd0a0"/></svg><span class="bu" style="width:18px;height:18px;left:22px;top:90px"></span><span class="bu" style="width:10px;height:10px;left:46px;top:130px;animation-delay:-1s"></span><span class="bu" style="width:14px;height:14px;right:26px;top:96px;animation-delay:-2s"></span><span class="bu" style="width:9px;height:9px;right:52px;top:140px;animation-delay:-3s"></span><span class="bu" style="width:12px;height:12px;left:18px;top:60px;animation-delay:-1.5s"></span><span class="bu" style="width:16px;height:16px;right:16px;top:60px;animation-delay:-.5s"></span>`;
+function dolphy(txt,he){MOOD='idle';TALK=false;return `<div class="sea">${SEABG}<div class="sb${he?' he2':''}" dir="auto">${txt||''}</div><div class="dolw"><svg class="dol idle" viewBox="0 0 200 175" role="img" aria-label="דולפי"><defs>
 <radialGradient id="dg1" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#b4eafd"/><stop offset=".5" stop-color="#47b0e6"/><stop offset="1" stop-color="#2271a6"/></radialGradient>
 <radialGradient id="dg2" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#f2fcff"/><stop offset=".6" stop-color="#b5e4f7"/><stop offset="1" stop-color="#7bbad9"/></radialGradient>
 <radialGradient id="dg4" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a8aa8"/><stop offset="1" stop-color="#10283a"/></radialGradient></defs>
@@ -329,13 +340,13 @@ function dolphy(){MOOD='idle';TALK=false;return `<div class="dolw"><svg class="d
 <g class="ey"><circle cx="78" cy="88" r="11" fill="url(#dg4)"/><circle cx="122" cy="88" r="11" fill="url(#dg4)"/></g>
 <circle cx="82" cy="83" r="4.5" fill="#fff"/><circle cx="126" cy="83" r="4.5" fill="#fff"/><circle cx="74" cy="93" r="2" fill="#fff"/><circle cx="118" cy="93" r="2" fill="#fff"/></g>
 <g class="eh" fill="none" stroke="#12283a" stroke-width="5.5" stroke-linecap="round"><path d="M62 90 Q76 70 90 90"/><path d="M110 90 Q124 70 138 90"/></g>
-<g class="ob" fill="none" stroke="#12283a" stroke-width="4" stroke-linecap="round"><path d="M62 64 L90 72"/><path d="M138 64 L110 72"/></g>
+<g class="ob" fill="none" stroke="#2a5f85" stroke-width="3" stroke-linecap="round"><path d="M62 70 L88 62"/><path d="M138 70 L112 62"/></g>
 <circle cx="56" cy="112" r="9" fill="#ff8fab" opacity=".55"/><circle cx="144" cy="112" r="9" fill="#ff8fab" opacity=".55"/>
 <g class="mo"><path d="M76 126 Q100 156 124 126Z" fill="#5e1f2c"/><ellipse cx="100" cy="140" rx="10" ry="5" fill="#ee7089"/></g>
 <path d="M74 124 Q100 150 126 124" fill="none" stroke="#5e1f2c" stroke-width="4" stroke-linecap="round"/>
 <path class="sw" d="M150 60 q-6 10 0 14 q6 -4 0 -14z" fill="#7ec8ee"/>
 <g class="lw" fill="none" stroke="#2e9e6b" stroke-width="4" stroke-linecap="round"><path d="M164 70 q10 14 0 28"/><path d="M176 62 q16 22 0 44"/><path d="M36 70 q-10 14 0 28"/><path d="M24 62 q-16 22 0 44"/></g>
-</g></g></svg></div>`;}
+</g></g></svg></div></div>`;}
 let MOOD='idle',TALK=false;
 function paintDol(){document.querySelectorAll('.dol').forEach(e=>e.setAttribute('class','dol '+MOOD+(TALK?' talk':'')));}
 function setMood(m){MOOD=m;paintDol();}
@@ -610,7 +621,7 @@ function showWord(first){
   if(!L.queue.length)return startBuild();
   const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
   app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
-  <div class="card">${dolphy()}<div class="pic">${w.pic}</div>${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="en2">${w.w}</div>`:`<div class="en">${w.w}</div>`}<div class="he">${w.he}</div><div class="syl" id="syl"></div>
+  ${dolphy(w.w)}<div class="card chat"><div class="pic">${w.pic}</div>${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="en2">${w.w}</div>`:`<div class="en">${w.w}</div>`}<div class="he">${w.he}</div><div class="syl" id="syl"></div>
   <div class="row"><button class="btn" onclick="speak('${w.w}')">🔊 לשמוע שוב</button></div>
   <button class="mic" id="mic" onclick="micWord()">🎤</button>
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
@@ -691,7 +702,7 @@ function buildSentence(){
 function tw(w){return lvl()==='1'?`<span><span class="trw">${tr(w)}</span><small>${w}</small></span>`:w;}
 function drawBuild(msg){
   const s=L.lesson.sentences[L.si];
-  app.innerHTML=hdr('בונים משפט')+`<div class="card">${dolphy()}<div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
+  app.innerHTML=hdr('בונים משפט')+`${dolphy(s.he,1)}<div class="card chat"><div class="pic" style="font-size:4.5rem">${s.pic}</div><div class="he">${s.he}</div>
   <div class="row"><button class="btn" onclick="speak('${s.s.join(' ')}')">🔊 לשמוע שוב</button></div>
   <div class="slots" id="slots" style="${lvl()==='1'?'direction:rtl;':''}font-size:${s.s.length>=5?'.95rem':s.s.length===4?'1.15rem':'1.4rem'}">${s.s.map((_,k)=>`<div class="slot ${L.picked[k]?'f':''}">${L.picked[k]?tw(L.picked[k].w):''}</div>`).join('')}</div>
   <div class="tiles">${L.tiles.map(t=>`<button class="tile ${L.picked.includes(t)?'used':''}" onclick="pickTile(${t.k})">${tw(t.w)}</button>`).join('')}</div>
@@ -717,7 +728,7 @@ function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();
 function drawSay(msg,cls){
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const l1=lvl()==='1',sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${l1?tr(w):w}</span>`).join('');
-  app.innerHTML=hdr('אומרים משפט')+`<div class="card">${dolphy()}<div class="he">${s.he}</div><div class="sent" style="${l1?'direction:rtl;font-family:Noto Sans Hebrew,Rubik,Arial,sans-serif':''}">${sentHtml}</div>${l1?`<div class="en2">${text}</div>`:''}
+  app.innerHTML=hdr('אומרים משפט')+`${dolphy(text)}<div class="card chat"><div class="he">${s.he}</div><div class="sent" style="${l1?'direction:rtl;font-family:Noto Sans Hebrew,Rubik,Arial,sans-serif':''}">${sentHtml}</div>${l1?`<div class="en2">${text}</div>`:''}
   <div class="row"><button class="btn" onclick="speak('${text}')">🔊 לשמוע שוב</button></div>
   ${L.focus?`<div class="fb bad">עכשיו רק המילה: <b style="direction:ltr;display:inline-block">${L.focus}</b></div>`:''}
   <button class="mic" id="mic" onclick="micSay()">🎤</button>
