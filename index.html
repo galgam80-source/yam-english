@@ -124,7 +124,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.9";
+const VERSION="7.0";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -803,14 +803,23 @@ function startHear(){
   drawHear();
 }
 function startHearSent(){
-  const ss=shuffle(L.lesson.sentences).slice(0,1);
-  L.hear={mode:'s',items:ss.map(x=>({say:x.s.join(' '),he:x.he})),i:0,wrong:0};
+  const cur=L.lesson.sentences,last=cur[cur.length-1];
+  let pool=LESSONS.slice(0,(L.i||0)+1).flatMap(l=>l.sentences).filter(x=>x!==last);
+  if(!pool.length||L.daily)pool=cur;
+  const ss=shuffle(pool).slice(0,1);
+  L.hear={mode:'s',items:ss.map(x=>({say:x.s.join(' '),he:x.he,toks:x.s.map(t=>t.toLowerCase())})),i:0,wrong:0};
   drawHear();
 }
 function hearOpts(it){
   const w=L.hear.mode==='w';
   const own=w?L.lesson.words.map(x=>x.he):L.lesson.sentences.map(x=>x.he);
   const all=w?allWords().map(x=>x.he):LESSONS.flatMap(l=>l.sentences.map(x=>x.he));
+  if(!w&&it.toks){
+    const sc=x=>x.s.filter(t=>it.toks.includes(t.toLowerCase())).length+Math.random()*0.9;
+    const sim=LESSONS.flatMap(l=>l.sentences).filter(x=>x.he!==it.he).sort((a,b)=>sc(b)-sc(a));
+    const hs=[...new Set(sim.map(x=>x.he))].slice(0,2);
+    return shuffle([it.he,...hs]);
+  }
   const pool=[...new Set(shuffle(own).concat(shuffle(all)))].filter(h=>h!==it.he);
   return shuffle([it.he,...pool.slice(0,2)]);
 }
