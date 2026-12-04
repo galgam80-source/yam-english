@@ -124,7 +124,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.8";
+const VERSION="6.9";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -303,9 +303,9 @@ const LESSONS_SPORT=[
   words:[
    {w:"your",he:"שלך",pic:"👉",syl:"your"},
    {w:"lift",he:"להרים",pic:"🏋️",syl:"lift"},
-   {w:"arms",he:"ידיים",pic:"🙌",syl:"arms"},
+   {w:"arms",he:"זרועות",pic:"🙌",syl:"arms"},
    {w:"legs",he:"רגליים",pic:"🦵",syl:"legs"}],
-  sentences:[{s:["Lift","your","arms"],he:"הרימי את הידיים",pic:"🏋️🙌"},
+  sentences:[{s:["Lift","your","arms"],he:"הרימי את הזרועות",pic:"🏋️🙌"},
              {s:["Lift","your","legs"],he:"הרימי את הרגליים",pic:"🏋️🦵"}]},
  {title:"כיפוף ומתיחה",icon:"🧘",
   words:[
@@ -337,7 +337,7 @@ const LESSONS_SPORT=[
    {w:"down",he:"למטה",pic:"⬇️",syl:"down"},
    {w:"left",he:"שמאלה",pic:"⬅️",syl:"left"},
    {w:"right",he:"ימינה",pic:"➡️",syl:"right"}],
-  sentences:[{s:["Stretch","your","arms","up"],he:"מתחי את הידיים למעלה",pic:"🤸🙌⬆️"},
+  sentences:[{s:["Stretch","your","arms","up"],he:"מתחי את הזרועות למעלה",pic:"🤸🙌⬆️"},
              {s:["Lift","your","legs","up"],he:"הרימי את הרגליים למעלה",pic:"🏋️🦵⬆️"}]},
  {title:"חזרות ומנוחה",icon:"⏱️",
   words:[
@@ -530,7 +530,7 @@ function lev(a,b){
   for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}prev=cur;}
   return prev[n];
 }
-Object.assign(ALIKE,{lift:["left","lived","lifts","lit","lived"],bend:["ben","band","bent","vent","been"],stretch:["strict","stretched","stretches","street","stress"],knees:["needs","niece","nice","knee","knees'","needs"],arms:["arm","alms","harms","ours","ams"],legs:["lex","leggs","lags","bags","legs"],your:["you","yours","you're","yore","or"],back:["bag","pack","buck","bach","bark"],hold:["old","hole","hood","hold on","gold"],breathe:["breath","breeze","bridge","breed","breathed"],relax:["relics","relaxed","relacks","relax"],slowly:["slow","slow lee","slowly"],core:["car","cord","course","corps","court","chorus"],hips:["hip","hits","chips","ships","hips"],shoulders:["shoulder","soldiers","shoulders"],neck:["next","knack","nick","net","neck"],up:["op","uh","a","app"],down:["done","dawn","town","dan"],left:["lift","laughed","lest","lef"],right:["write","rite","bright","white","wright"],ten:["tan","then","10","tin"],more:["mall","moor","four","war","mor"],rest:["west","wrist","risk","best","wrest"],now:["no","know","how","nao"],mat:["met","map","matt","mad","mat"],ball:["bowl","bull","boll","all","ball's"],band:["ban","bend","banned","van","bands"],weights:["wait","weight","waits","ways","weighs"],good:["could","god","food","would","goods"],job:["jab","jog","john","jobs","jump","joe"],great:["grade","create","grey","greet","grate","grape"],strong:["wrong","strung","stronger","song","strongly"]});
+Object.assign(ALIKE,{lift:["left","lived","lifts","lit","lived"],bend:["ben","band","bent","vent","been"],stretch:["strict","stretched","stretches","street","stress"],knees:["needs","niece","nice","knee","knees'","needs"],legs:["lex","leggs","lags","bags","legs"],your:["you","yours","you're","yore","or","yo","yo yo","euro","euros","yor","ya","yore"],arms:["arm","alms","harms","ours","ams","hands","army","armed","arms"],back:["bag","pack","buck","bach","bark"],hold:["old","hole","hood","hold on","gold"],breathe:["breath","breeze","bridge","breed","breathed"],relax:["relics","relaxed","relacks","relax"],slowly:["slow","slow lee","slowly"],core:["car","cord","course","corps","court","chorus"],hips:["hip","hits","chips","ships","hips"],shoulders:["shoulder","soldiers","shoulders"],neck:["next","knack","nick","net","neck"],up:["op","uh","a","app"],down:["done","dawn","town","dan"],left:["lift","laughed","lest","lef"],right:["write","rite","bright","white","wright"],ten:["tan","then","10","tin"],more:["mall","moor","four","war","mor"],rest:["west","wrist","risk","best","wrest"],now:["no","know","how","nao"],mat:["met","map","matt","mad","mat"],ball:["bowl","bull","boll","all","ball's"],band:["ban","bend","banned","van","bands"],weights:["wait","weight","waits","ways","weighs"],good:["could","god","food","would","goods"],job:["jab","jog","john","jobs","jump","joe"],great:["grade","create","grey","greet","grate","grape"],strong:["wrong","strung","stronger","song","strongly"]});
 function tokMatch(target,tok){
   const t=target.toLowerCase();
   if(tok===t||stem(tok)===stem(t))return true;
