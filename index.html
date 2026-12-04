@@ -124,7 +124,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="7.0";
+const VERSION="7.1";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -247,8 +247,8 @@ const LESSONS_KIDS=[
              {s:["I", "see", "my", "grandma"],he:"אֲנִי רוֹאָה אֶת סַבְתָּא שֶׁלִּי",pic:"🙋👀👵"}]},
  {title:"גּוּף ב׳",icon:"👂",
   words:[
-   {w:"eyes",he:"עֵינַיִם",pic:"👁️",syl:"eyes"},
-   {w:"ears",he:"אָזְנַיִם",pic:"👂",syl:"ears"},
+   {w:"eyes",he:"עֵינַיִם",pic:"👁️👁️",syl:"eyes"},
+   {w:"ears",he:"אָזְנַיִם",pic:"👂👂",syl:"ears"},
    {w:"feet",he:"רַגְלַיִם",pic:"🦶",syl:"feet"},
    {w:"head",he:"רֹאשׁ",pic:"🧑",syl:"head"}],
   sentences:[{s:["I", "have", "two", "eyes"],he:"יֵשׁ לִי שְׁתֵּי עֵינַיִם",pic:"🙋🤲👁️"},
@@ -304,7 +304,7 @@ const LESSONS_SPORT=[
    {w:"your",he:"שלך",pic:"👉",syl:"your"},
    {w:"lift",he:"להרים",pic:"🏋️",syl:"lift"},
    {w:"arms",he:"זרועות",pic:"🙌",syl:"arms"},
-   {w:"legs",he:"רגליים",pic:"🦵",syl:"legs"}],
+   {w:"legs",he:"רגליים",pic:"🦵🦵",syl:"legs"}],
   sentences:[{s:["Lift","your","arms"],he:"הרימי את הזרועות",pic:"🏋️🙌"},
              {s:["Lift","your","legs"],he:"הרימי את הרגליים",pic:"🏋️🦵"}]},
  {title:"כיפוף ומתיחה",icon:"🧘",
@@ -352,7 +352,7 @@ const LESSONS_SPORT=[
    {w:"mat",he:"מזרן",pic:"🧘",syl:"mat"},
    {w:"ball",he:"כדור",pic:"🏐",syl:"ball"},
    {w:"band",he:"גומייה",pic:"➰",syl:"band"},
-   {w:"weights",he:"משקולות",pic:"🏋️",syl:"weights"}],
+   {w:"weights",he:"משקולות",pic:"🏋️🏋️",syl:"weights"}],
   sentences:[{s:["Hold","your","ball"],he:"החזיקי את הכדור",pic:"✊🏐"},
              {s:["Lift","your","weights"],he:"הרימי את המשקולות",pic:"🏋️🏋️"}]},
  {title:"עידוד",icon:"👏",
@@ -422,6 +422,7 @@ function pickVoice(){
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 const SEABG=`<svg class="bg" viewBox="0 0 270 160" preserveAspectRatio="none" aria-hidden="true"><rect width="270" height="160" fill="#4fc3d6"/><path d="M40 0 L90 0 L60 160 L0 160Z" fill="#8fe0ea" opacity=".35"/><path d="M150 0 L200 0 L220 160 L140 160Z" fill="#8fe0ea" opacity=".3"/><g transform="translate(0,-56)"><g class="wv"><path d="M30 202 q-8 -26 2 -44 q4 18 6 24 q4 -22 12 -34 q-2 26 -6 54Z" fill="#3fa77a"/><path d="M230 204 q8 -22 0 -40 q-6 14 -8 22 q-4 -16 -12 -26 q2 22 6 44Z" fill="#3fa77a"/></g></g><path d="M0 136 Q34 122 68 136 T135 136 T203 136 T270 136 V160 H0Z" fill="#fff3dc"/></svg><span class="bu" style="width:18px;height:18px;left:22px;top:70px"></span><span class="bu" style="width:10px;height:10px;left:46px;top:104px"></span><span class="bu" style="width:14px;height:14px;right:26px;top:76px"></span><span class="bu" style="width:9px;height:9px;right:52px;top:108px"></span><span class="bu" style="width:12px;height:12px;left:18px;top:40px"></span><span class="bu" style="width:16px;height:16px;right:16px;top:40px"></span>`;
+function pcls(p){try{return [...new Intl.Segmenter().segment(p)].length>1?"picc w":"picc";}catch(e){return "picc";}}
 function dolphy(txt,he){MOOD='idle';TALK=false;return `<div class="sea">${SEABG}${txt?`<div class="sb${he?' he2':''}" dir="auto">${txt}</div>`:''}<div class="dolw"><svg class="dol idle" viewBox="0 0 200 175" role="img" aria-label="דולפי"><defs>
 <radialGradient id="dg1" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#b4eafd"/><stop offset=".5" stop-color="#47b0e6"/><stop offset="1" stop-color="#2271a6"/></radialGradient>
 <radialGradient id="dg2" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#f2fcff"/><stop offset=".6" stop-color="#b5e4f7"/><stop offset="1" stop-color="#7bbad9"/></radialGradient>
@@ -723,7 +724,7 @@ function showWord(first){
   if(!L.queue.length)return startHear();
   const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
   app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
-  ${dolphy()}<div class="card chat"><div class="picc">${w.pic}</div>
+  ${dolphy()}<div class="card chat"><div class="${pcls(w.pic)}">${w.pic}</div>
   ${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="mline"><span class="en2s">${w.w}</span><span class="sep"> ~ </span><span>${w.he}</span></div>`:`<div class="en">${w.w}</div><div class="mline">${w.he}</div>`}<div class="syl" id="syl"></div>
   <div class="act"><button class="rb" onclick="speak('${w.w}')">🔊</button><button class="mic" id="mic" onclick="micWord()">🎤</button><button class="rb skip" onclick="skipWord()">⏭️</button></div>
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
@@ -861,7 +862,7 @@ function startAsk(){
 function drawAsk(){
   const A=L.ask,w=A.items[A.i];A.att=0;
   log('ask-show',{w:w.w});
-  app.innerHTML=hdr('איך אומרים?')+`${dolphy()}<div class="card chat"><div class="picc">${w.pic}</div><div class="he sm">${w.he}</div><div class="mline">איך אומרים את זה באנגלית?</div><div class="en2" id="rev" style="min-height:1.6rem"></div>
+  app.innerHTML=hdr('איך אומרים?')+`${dolphy()}<div class="card chat"><div class="${pcls(w.pic)}">${w.pic}</div><div class="he sm">${w.he}</div><div class="mline">איך אומרים את זה באנגלית?</div><div class="en2" id="rev" style="min-height:1.6rem"></div>
   <div class="act"><button class="rb" onclick="speakHe('איך אומרים ${plainHe(w.he)} באנגלית?')">🔊</button><button class="mic" id="mic" onclick="micAsk()">🎤</button><button class="rb skip" onclick="skipAsk()">⏭️</button></div>
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי באנגלית</div><div class="heard" id="heard"></div>
   ${SR?'':'<div class="row"><button class="btn" onclick="askOk()">אמרתי!</button></div>'}</div>`;
