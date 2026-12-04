@@ -77,8 +77,10 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 @keyframes dblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes dbob{50%{transform:translateY(-3px)}}
 @keyframes dhop{50%{transform:translateY(-9px)}}
+.dol.flip{animation:dflip 1s ease-in-out}
+@keyframes dflip{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-10px) rotate(180deg)}80%{transform:translateY(-2px) rotate(360deg)}100%{transform:translateY(0) rotate(360deg)}}
 @keyframes lw{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.dol *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.dol *,.dol.flip{animation:none!important}}
 .pic{font-size:7rem;text-align:center;line-height:1.1;margin:4px 0}
 .trw{direction:rtl;text-align:center;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;font-weight:800;font-size:4.2rem;line-height:1.5}
 .en2{direction:ltr;text-align:center;color:#8a999f;font-size:1.3rem;margin-top:-6px}
@@ -121,7 +123,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.5";
+const VERSION="6.6";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -373,8 +375,9 @@ function dolphy(txt,he){MOOD='idle';TALK=false;return `<div class="sea">${SEABG}
 <g class="lw" fill="none" stroke="#2e9e6b" stroke-width="4" stroke-linecap="round"><path d="M164 70 q10 14 0 28"/><path d="M176 62 q16 22 0 44"/><path d="M36 70 q-10 14 0 28"/><path d="M24 62 q-16 22 0 44"/></g>
 </g></g></svg></div></div>`;}
 let MOOD='idle',TALK=false;
-function paintDol(){document.querySelectorAll('.dol').forEach(e=>e.setAttribute('class','dol '+MOOD+(TALK?' talk':'')));}
-function setMood(m){MOOD=m;paintDol();}
+function paintDol(){document.querySelectorAll('.dol').forEach(e=>e.setAttribute('class','dol '+MOOD+(TALK?' talk':'')+(FLIP&&MOOD==='happy'?' flip':'')));}
+let FLIP=false;
+function setMood(m){MOOD=m;FLIP=(m==='happy'&&Math.random()<0.4);paintDol();}
 function setTalk(b){TALK=b;paintDol();}
 const PRAISE=['Great!','Yes!','Nice!','Good job!','Wow!','Super!'];
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
