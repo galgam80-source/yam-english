@@ -48,6 +48,14 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 .act .mic{width:76px;height:76px;font-size:2.1rem;margin:0}
 .rb{width:50px;height:50px;border-radius:50%;border:0;background:var(--foam);color:var(--deep);font-size:1.35rem;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:0}
 .rb:active{transform:translateY(2px)}
+.rb.big{width:70px;height:70px;font-size:2rem}
+.opts{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.opt{border:0;border-radius:20px;padding:12px 10px;font:inherit;font-size:1.7rem;font-weight:600;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif;background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.14);line-height:1.5}
+.opt.s{font-size:1.25rem;line-height:1.6}
+.opt:active{transform:translateY(2px)}
+.opt.good{background:#cdeedc;box-shadow:0 5px 0 #2e9e6b}
+.opt.bad{background:#f0e6e1;color:#b6a79f;box-shadow:none}
+.opt.hint{box-shadow:0 0 0 4px rgba(46,158,107,.6)}
 .act .mic{position:relative}
 .act .mic.ready::before{content:"👇";position:absolute;top:-38px;left:50%;margin-left:-.6em;font-size:2rem;animation:ptr .7s ease-in-out infinite}
 .act .mic.ready::after{content:"לחצי";position:absolute;top:-58px;left:50%;transform:translateX(-50%);font-size:.95rem;font-weight:800;color:#fff;background:var(--kelp);border-radius:12px;padding:1px 10px;white-space:nowrap;font-family:'Noto Sans Hebrew','Rubik',Arial,sans-serif}
@@ -113,7 +121,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.4";
+const VERSION="6.5";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -371,7 +379,8 @@ function setTalk(b){TALK=b;paintDol();}
 const PRAISE=['Great!','Yes!','Nice!','Good job!','Wow!','Super!'];
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 let SPK=0;
-function speak(text,rate=0.9){
+function speak(text,rate){
+  if(rate===undefined)rate=/\s/.test(text)?0.72:0.9;
   SPK++;setTalk(true);
   const pr=new Promise(res=>{
     if(!('speechSynthesis' in window)) return res();
@@ -380,7 +389,7 @@ function speak(text,rate=0.9){
     u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=rate;u.pitch=1.05;
     const fin=()=>{if(SPK===my)setTalk(false);res();};const my=SPK;
     u.onend=fin;u.onerror=fin;
-    setTimeout(fin,6000);
+    setTimeout(fin,9000);
     speechSynthesis.speak(u);
   });
   LASTSP=pr;return pr;
@@ -635,7 +644,7 @@ function startLearn(i){
 }
 function showWord(first){
   log('show-word',{w:L.queue[0]&&L.queue[0].w});
-  if(!L.queue.length)return startBuild();
+  if(!L.queue.length)return startHear();
   const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
   app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
   ${dolphy()}<div class="card chat"><div class="picc">${w.pic}</div>
@@ -709,6 +718,53 @@ async function wordOk(){
 }
 
 /* ---------- שלב 2: בונים משפט ---------- */
+/* ===== תרגול הפוך: שומעת באנגלית ובוחרת את העברית ===== */
+let HBUSY=false;
+function startHear(){
+  const ws=shuffle(L.lesson.words).slice(0,3);
+  if(!ws.length)return startBuild();
+  L.hear={mode:'w',items:ws.map(w=>({say:w.w,he:w.he})),i:0,wrong:0};
+  drawHear();
+}
+function startHearSent(){
+  const ss=shuffle(L.lesson.sentences).slice(0,1);
+  L.hear={mode:'s',items:ss.map(x=>({say:x.s.join(' '),he:x.he})),i:0,wrong:0};
+  drawHear();
+}
+function hearOpts(it){
+  const w=L.hear.mode==='w';
+  const own=w?L.lesson.words.map(x=>x.he):L.lesson.sentences.map(x=>x.he);
+  const all=w?allWords().map(x=>x.he):LESSONS.flatMap(l=>l.sentences.map(x=>x.he));
+  const pool=[...new Set(shuffle(own).concat(shuffle(all)))].filter(h=>h!==it.he);
+  return shuffle([it.he,...pool.slice(0,2)]);
+}
+function drawHear(){
+  const H=L.hear,it=H.items[H.i];H.opts=hearOpts(it);H.wrong=0;
+  log('hear-show',{s:it.say});
+  app.innerHTML=hdr(H.mode==='w'?'מה שמעתי?':'איזה משפט שמעתי?')+`${dolphy()}<div class="card chat nopic"><div class="he sm">מה זה אומר?</div>
+  <div class="row" style="margin:4px 0"><button class="rb big" onclick="speak('${it.say}')">🔊</button></div>
+  <div class="opts">${H.opts.map((h,k)=>`<button class="opt ${H.mode==='s'?'s':''}" id="opt${k}" onclick="pickHear(${k})">${h}</button>`).join('')}</div>
+  <div class="fb" id="fb">לחצי על התשובה הנכונה</div></div>`;
+  speak(it.say);
+}
+async function pickHear(k){
+  if(HBUSY)return;
+  const H=L.hear,it=H.items[H.i],b=document.getElementById('opt'+k),fb=document.getElementById('fb');
+  if(!b||!fb)return;
+  if(H.opts[k]===it.he){
+    HBUSY=true;log('hear-ok',{s:it.say,wrong:H.wrong});
+    b.classList.add('good');fb.className='fb ok';fb.textContent='כל הכבוד! ⭐';
+    setMood('happy');await wait(400);await speak(praise());await wait(1000);HBUSY=false;
+    if(document.getElementById('fb')!==fb)return;
+    H.i++;
+    if(H.i<H.items.length)return drawHear();
+    return H.mode==='w'?startBuild():nextSentence();
+  }
+  H.wrong++;log('hear-miss',{s:it.say,pick:H.opts[k]});
+  b.classList.add('bad');b.disabled=true;setMood('oops');fb.className='fb bad';fb.textContent='לא נורא, נסי שוב 🙂';
+  if(H.wrong>=2){const cb=document.getElementById('opt'+H.opts.indexOf(it.he));if(cb)cb.classList.add('hint');}
+  HBUSY=true;await speak(it.say);HBUSY=false;
+}
 function startBuild(){if(!L.lesson.sentences.length){L.si=0;return nextSentence();}buildSentence();}
 function buildSentence(){
   const s=L.lesson.sentences[L.si];
@@ -793,6 +849,7 @@ async function sayOk(){
 function nextSentence(){
   L.si++;
   if(L.si<L.lesson.sentences.length)return buildSentence();
+  if(!L.hearS&&L.lesson.sentences.length){L.hearS=true;return startHearSent();}
   if(L.daily)return dailyEnd();
   const p=loadP(),tot=L.lesson.words.length+L.lesson.sentences.length;
   p[L.i]=Math.max(p[L.i]||0,Math.min(L.stars,tot));saveP(p);
