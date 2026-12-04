@@ -109,7 +109,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="6.2";
+const VERSION="6.3";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -148,7 +148,7 @@ const LESSONS=[
              {s:["I","love","my","dad"],he:"אֲנִי אוֹהֶבֶת אֶת אַבָּא שֶׁלִּי",pic:"🙋💖👨"}]},
  {title:"גּוּף",icon:"🖐️",
   words:[
-   {w:"have",he:"יֵשׁ לִי",pic:"🤲",syl:"have"},
+   {w:"have",he:"יֵשׁ לִי",pic:"🎁",syl:"have"},
    {w:"hand",he:"יָד",pic:"✋",syl:"hand"},
    {w:"nose",he:"אַף",pic:"👃",syl:"nose"},
    {w:"leg",he:"רֶגֶל",pic:"🦵",syl:"leg"}],
@@ -291,7 +291,7 @@ const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","m
  red:["read","rad","bread","right","rats","bed","head"],
  blue:["blew","blu","blue's","glue","bloo","blow"],
  see:["sea","c","she","say","seen","sees"],
- cat:["cut","kat","cap","kit","cats","cad","that"],
+ cat:["cut","kat","cap","kit","cats","cad","that","get","kid","gat","cot","kate","kat"],
  dog:["dug","dock","doug","dark","dig","dogs","bug"],
  apples:["apple","ample","able","apple's","a pull","apples's"],
  bananas:["banana","bandanas","ba nanas","bananas's","bunny","banana's"],
@@ -304,11 +304,11 @@ const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","m
  nose:["no","node","note","knows","nose's","those","noes","no's","know","nos"],
  leg:["lag","leg's","lake","egg","lick","bag"],cup:["cop","cap","cut","cups","cub","up"],ten:["tan","then","10","tin","tend","pen"],nine:["nein","line","9","night","mine","none","nice"],mouth:["mouse","south","math","mouths","mount","moth"],
  this:["these","dis","that","the","his","thus","it's","miss"],
- book:["boot","back","bulk","box","books","buck","look"],
+ book:["boot","back","bulk","box","books","buck","look","bug","bug","puck","bouk"],
  pen:["pan","pin","ben","pet","pens","pain","pin's"],
  bag:["back","beg","big","bug","bad","bags","bang"],
  one:["won","want","1","wan","wand","juan"],
- two:["to","too","2","do","tu","tool"],
+ two:["to","too","2","do","tu","tool","who","you","true","tooth","too too","to to"],
  three:["tree","free","3","she","thee","thrill"],
  four:["phone","telephone","for","4","fore","far","fur","floor"],
  can:["con","ken","khan","camp","pan","kin","kan"],
@@ -693,7 +693,7 @@ function micWord(auto,go){
     document.getElementById('syl').textContent=lvl()==='1'?trh(w.w):w.syl;
     await speak(w.w);await wait(300);await speak(w.w,0.45);await wait(200);await speak('Try again');
     if(same())mic.classList.add('ready');
-  },auto);
+  },true);
 }
 async function wordOk(){
   const w=L.queue[0],fb=document.getElementById('fb');
@@ -779,7 +779,7 @@ function micSay(auto,go){
     drawSay('TRY AGAIN 🔁 לחצי על הכפתור, חכי לצפצוף ואמרי שוב את כל המשפט. המילה האדומה לא יצאה','bad');
     const full=s.s.join(' ');
     await speak(full);await wait(300);await speak(full,0.55);await wait(200);await speak('Try again');again();
-  },auto);
+  },true);
 }
 async function sayOk(){
   L.stars++;if(!L.daily)L.ss=(L.ss||0)+1;
