@@ -124,7 +124,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="7.4";
+const VERSION="7.5";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -380,8 +380,8 @@ const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","m
  dad:["dead","that","dud","dads","dat","dada","daddy","dan"],
  my:["mine","me","might","mike","by","hi","mai","may"],
  love:["live","lub","loved","loves","luff","lov","of","lover"],
- have:["halve","half","heaven","haf","has","having","hav"],
- hand:["hand's","and","hans","han","handed","hands","end"],
+ have:["halve","half","heaven","haf","has","having","hav","if","am","gave","give","ave","hat","hab","of","hey","ev"],
+ hand:["hand's","and","hans","han","handed","hands","end","hen","hend","hence","an","ant","anne"],
  nose:["no","node","note","knows","nose's","those","noes","no's","know","nos"],
  leg:["lag","leg's","lake","egg","lick","bag"],cup:["cop","cap","cut","cups","cub","up"],ten:["tan","then","10","tin","tend","pen"],nine:["nein","line","9","night","mine","none","nice"],mouth:["mouse","south","math","mouths","mount","moth"],
  this:["these","dis","that","the","his","thus","it's","miss"],
@@ -505,10 +505,14 @@ function listenOnce(cb){
 }
 let GEN=0,CURSR=null;
 function killListen(){GEN++;try{if(CURSR)CURSR.abort();}catch(e){}CURSR=null;listening=false;}
-function listen(cb,patient){
-  const t0=Date.now();let bad=0;const gen=GEN;
+function listen(cb,patient,need){
+  const t0=Date.now();let bad=0,merges=0,prefix='';const gen=GEN;
   const go=()=>listenOnce(r=>{
     if(gen!==GEN)return;
+    if(prefix&&r.alts)r={alts:r.alts.map(a=>(prefix+' '+a).trim())};
+    if(prefix&&r.error==='no-speech')r={alts:[prefix]};
+    if(need&&r.alts&&merges<3&&Date.now()-t0<14000&&clean(r.alts[0]).length<need-1){
+      merges++;prefix=r.alts[0];log('merge-restart',{p:prefix});setTimeout(go,150);return;}
     if(patient&&r.error==='no-speech'&&Date.now()-t0<8000){log('silent-restart');setTimeout(go,120);return;}
     if(patient&&(r.error==='aborted'||r.error==='network')&&bad<3){bad++;log('sr-retry',{e:r.error,n:bad});setTimeout(go,350*bad);return;}
     listening=false;cb(r);
@@ -1001,7 +1005,7 @@ function micSay(auto,go){
     drawSay('TRY AGAIN 🔁 לחצי על הכפתור, חכי לצפצוף ואמרי שוב את כל המשפט. המילה האדומה לא יצאה','bad');
     const full=s.s.join(' ');
     await speak(full);await wait(400);for(const w of s.s){await speak(w,0.65);await wait(450);}await speak('Try again');again();
-  },true);
+  },true,s.s.length);
 }
 async function sayOk(){
   L.stars++;if(!L.daily)L.ss=(L.ss||0)+1;
