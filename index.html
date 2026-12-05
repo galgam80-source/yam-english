@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="8.3";
+const VERSION="8.4";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -757,7 +757,7 @@ function lessonTot(i){return LESSONS[i].words.length+LESSONS[i].sentences.length
 function isDone(i){return lessonStars(i)>=lessonTot(i);}
 function loadC(){try{return JSON.parse(localStorage.getItem(K('yam_c'))||'{}')}catch(e){return{}}}
 function markC(i){try{const c=loadC();c[i]=1;localStorage.setItem(K('yam_c'),JSON.stringify(c));}catch(e){}}
-function doneG(i){return isDone(i)||!!loadC()[i];}
+function doneG(i){return isDone(i);}
 function drCount(){try{return +localStorage.getItem(K('yam_dr'))||0}catch(e){return 0}}
 function drInc(){try{localStorage.setItem(K('yam_dr'),String(drCount()+1));}catch(e){}}
 function layer2Open(){
@@ -848,12 +848,12 @@ function home(){INLESSON=false;setTimeout(checkVer,1500);
     h+=`<div class="he" style="margin:14px 0 4px;font-weight:700">⭐ תרגול (חלק משכבה 1)</div>`+dailyBtn();
     h+='<div class="he" style="margin:16px 0 4px;font-weight:700">שכבה 2 '+(layer2Open()?'🔓':'🔒')+'</div>';
     if(layer2Open()){for(let i=L1N;i<L2N;i++)h+=row(i);}
-    else{h+=lockNote(2,`שכבה 2 נפתחת אחרי שמסיימים את כל 9 השיעורים בשכבה 1 (${d1} מתוך ${L1N}) וגם סיבוב תרגול אחד לפחות (${Math.min(drCount(),1)} מתוך 1). יש שם מילים חדשות באותם נושאים!`);}
+    else{h+=lockNote(2,`שכבה 2 נפתחת אחרי שממלאים את כל הכוכבים בכל 9 השיעורים בשכבה 1 (${d1} מתוך ${L1N} שיעורים מלאים) וגם סיבוב תרגול אחד לפחות (${Math.min(drCount(),1)} מתוך 1). יש שם מילים חדשות באותם נושאים!`);}
     if(LESSONS.length>L2N){
       const d2=[...Array(L2N-L1N).keys()].filter(k=>doneG(L1N+k)).length;
       h+='<div class="he" style="margin:16px 0 4px;font-weight:700">שכבה 3 '+(layer3Open()?'🔓':'🔒')+'</div>';
       if(layer3Open()){for(let i=L2N;i<LESSONS.length;i++)h+=row(i);}
-      else{h+=lockNote(3,`שכבה 3 נפתחת אחרי שמסיימים את כל ${L2N-L1N} השיעורים בשכבה 2 (${d2} מתוך ${L2N-L1N}) וגם עוד סיבוב תרגול (${Math.min(drCount(),2)} מתוך 2). נושאים חדשים לגמרי!`);}
+      else{h+=lockNote(3,`שכבה 3 נפתחת אחרי שממלאים את כל הכוכבים בכל ${L2N-L1N} השיעורים בשכבה 2 (${d2} מתוך ${L2N-L1N} שיעורים מלאים) וגם עוד סיבוב תרגול (${Math.min(drCount(),2)} מתוך 2). נושאים חדשים לגמרי!`);}
     }
     return h;})()+(SR?'':'<div class="card note">הדפדפן הזה לא מזהה דיבור. כדאי לפתוח ב-Chrome.</div>');
 }
