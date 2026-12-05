@@ -124,7 +124,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="7.3";
+const VERSION="7.4";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -487,7 +487,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let listening=false;
 function listenOnce(cb){
   if(!SR){cb({unsupported:true});return;}
-  const r=new SR();r.lang='en-US';r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
+  const r=new SR();CURSR=r;r.lang='en-US';r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
   let got=false,last=null,timer=null;listening=true;setTalk(false);setMood('listen');
   const fin=x=>{if(got)return;got=true;clearTimeout(timer);listening=false;setMood('idle');log('heard',x.error?{err:x.error}:{alts:x.alts.slice(0,3)});cb(x);};
   const collect=res=>{const alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript.toLowerCase().trim());return alts;};
@@ -503,9 +503,12 @@ function listenOnce(cb){
   timer=setTimeout(()=>{log('watchdog');try{r.abort();}catch(x){}if(last&&last.length)fin({alts:last});else fin({error:'no-speech'});},7000);
   try{r.start();}catch(e){log('start-fail',{m:String(e)});fin({error:'start'});}
 }
+let GEN=0,CURSR=null;
+function killListen(){GEN++;try{if(CURSR)CURSR.abort();}catch(e){}CURSR=null;listening=false;}
 function listen(cb,patient){
-  const t0=Date.now();let bad=0;
+  const t0=Date.now();let bad=0;const gen=GEN;
   const go=()=>listenOnce(r=>{
+    if(gen!==GEN)return;
     if(patient&&r.error==='no-speech'&&Date.now()-t0<8000){log('silent-restart');setTimeout(go,120);return;}
     if(patient&&(r.error==='aborted'||r.error==='network')&&bad<3){bad++;log('sr-retry',{e:r.error,n:bad});setTimeout(go,350*bad);return;}
     listening=false;cb(r);
@@ -720,19 +723,32 @@ function startLearn(i){
   L={i,lesson:LESSONS[i],queue:[...LESSONS[i].words],att:0,retried:{},stars:0,si:0};
   showWord(true);
 }
-function showWord(first){
+const TINY=['i','it','is','a','my','am','up','an','at','in','on','to','we','he','me','no','so','do','go'];
+function ph(w){
+  if(!TINY.includes(w.w.toLowerCase()))return w.w;
+  for(const se of L.lesson.sentences){const t=se.s,i=t.findIndex(x=>x.toLowerCase()===w.w.toLowerCase());
+    if(i<0)continue;
+    if(i+1<t.length)return t[i]+' '+t[i+1];
+    if(i>0)return t[i-1]+' '+t[i];}
+  return w.w;
+}
+function heardW(w,alts){
+  const p=ph(w);if(p===w.w)return wordHeard(w.w,alts);
+  return p.split(' ').some(t=>wordHeard(t,alts));
+}
+function showWord(first){killListen();
   log('show-word',{w:L.queue[0]&&L.queue[0].w});
   if(!L.queue.length)return startHear();
   const w=L.queue[0],done=L.lesson.words.length-L.queue.length;
   app.innerHTML=hdr('מילה חדשה')+`<div class="prog">${L.lesson.words.map((_,k)=>`<i class="dot ${k<done?'d':''}"></i>`).join('')}</div>
   ${dolphy()}<div class="card chat"><div class="${pcls(w.pic)}">${w.pic}</div>
-  ${lvl()==='1'?`<div class="trw">${tr(w.w)}</div><div class="mline"><span class="en2s">${w.w}</span><span class="sep"> ~ </span><span>${w.he}</span></div>`:`<div class="en">${w.w}</div><div class="mline">${w.he}</div>`}<div class="syl" id="syl"></div>
-  <div class="act"><button class="rb" onclick="speak('${w.w}')">🔊</button><button class="mic" id="mic" onclick="micWord()">🎤</button><button class="rb skip" onclick="skipWord()">⏭️</button></div>
+  ${lvl()==='1'?`<div class="trw">${ph(w).split(' ').map(tr).join(' ')}</div><div class="mline"><span class="en2s">${ph(w)}</span><span class="sep"> ~ </span><span>${w.he}</span></div>`:`<div class="en">${ph(w)}</div><div class="mline">${w.he}</div>`}<div class="syl" id="syl"></div>
+  <div class="act"><button class="rb" onclick="speak('${ph(w)}')">🔊</button><button class="mic" id="mic" onclick="micWord()">🎤</button><button class="rb skip" onclick="skipWord()">⏭️</button></div>
   <div class="fb" id="fb">לחצי על המיקרופון ואמרי את המילה</div><div class="heard" id="heard"></div>
   ${SR?'':'<div class="row"><button class="btn" onclick="wordOk()">אמרתי!</button></div>'}</div>`;
   L.att=0;
   const mk=document.getElementById('mic');
-  speak(w.w);const id=SPK;
+  speak(ph(w));const id=SPK;
   speakDone().then(()=>wait(400)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.queue[0]===w)return beep().then(()=>wait(250)).then(()=>{if(SPK===id&&!listening&&document.getElementById('mic')===mk)micWord(true);});});
 }
 function skipWord(){
@@ -775,7 +791,7 @@ function micWord(auto,go){
       return;
     }
     document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
-    if(wordHeard(w.w,r.alts)){log('word-ok',{w:w.w});return wordOk();}
+    if(heardW(w,r.alts)){log('word-ok',{w:w.w});return wordOk();}
     log('word-miss',{w:w.w,heard:r.alts[0]});setMood('oops');
     L.att++;
     fb.className='fb bad';
@@ -825,7 +841,7 @@ function hearOpts(it){
   const pool=[...new Set(shuffle(own).concat(shuffle(all)))].filter(h=>h!==it.he);
   return shuffle([it.he,...pool.slice(0,2)]);
 }
-function drawHear(){
+function drawHear(){killListen();
   const H=L.hear,it=H.items[H.i];H.opts=hearOpts(it);H.wrong=0;
   log('hear-show',{s:it.say});
   app.innerHTML=hdr(H.mode==='w'?'מה שמעתי?':'איזה משפט שמעתי?')+`${dolphy()}<div class="card chat nopic"><div class="he sm">מה זה אומר?</div>
@@ -860,7 +876,7 @@ function startAsk(){
   if(!c.length)return startBuild();
   L.ask={items:c,i:0,att:0};drawAsk();
 }
-function drawAsk(){
+function drawAsk(){killListen();
   const A=L.ask,w=A.items[A.i];A.att=0;
   log('ask-show',{w:w.w});
   app.innerHTML=hdr('איך אומרים?')+`${dolphy()}<div class="card chat"><div class="${pcls(w.pic)}">${w.pic}</div><div class="he sm">${w.he}</div><div class="mline">איך אומרים את זה באנגלית?</div><div class="en2" id="rev" style="min-height:1.6rem"></div>
@@ -919,7 +935,7 @@ function buildSentence(){
   speak(s.s.join(' '));
 }
 function tw(w){return lvl()==='1'?`<span><span class="trw">${tr(w)}</span><small>${w}</small></span>`:w;}
-function drawBuild(msg){
+function drawBuild(msg){killListen();
   const s=L.lesson.sentences[L.si];
   app.innerHTML=hdr('בונים משפט')+`${dolphy()}<div class="card chat"><div class="picc w">${s.pic}</div><div class="he sm">${s.he}</div>
   <div class="row" style="margin:4px 0"><button class="rb" onclick="speak('${s.s.join(' ')}')">🔊</button></div>
@@ -944,7 +960,7 @@ function startSay(){L.satt=0;L.focus=null;L.miss=[];drawSay();
   const mk=document.getElementById('mic'),si=L.si,full=L.lesson.sentences[L.si].s.join(' ');
   speak(full);const id=SPK;
   speakDone().then(()=>wait(400)).then(()=>{if(SPK===id&&document.getElementById('mic')===mk&&!listening&&L.si===si)return beep().then(()=>wait(250)).then(()=>{if(SPK===id&&!listening&&document.getElementById('mic')===mk)micSay(true);});});}
-function drawSay(msg,cls){
+function drawSay(msg,cls){killListen();
   const s=L.lesson.sentences[L.si],text=s.s.join(' ');
   const l1=lvl()==='1',sentHtml=s.s.map(w=>`<span class="${L.miss.includes(w)?'miss':''}">${l1?tr(w):w}</span>`).join('');
   app.innerHTML=hdr('אומרים משפט')+`${dolphy()}<div class="card chat nopic"><div class="he sm">${s.he}</div><div class="sent" style="${l1?'direction:rtl;font-family:Noto Sans Hebrew,Rubik,Arial,sans-serif':''}">${sentHtml}</div>${l1?`<div class="en2">${text}</div>`:''}
