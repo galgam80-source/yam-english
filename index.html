@@ -124,7 +124,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="7.1";
+const VERSION="7.2";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -504,9 +504,10 @@ function listenOnce(cb){
   try{r.start();}catch(e){log('start-fail',{m:String(e)});fin({error:'start'});}
 }
 function listen(cb,patient){
-  const t0=Date.now();
+  const t0=Date.now();let bad=0;
   const go=()=>listenOnce(r=>{
     if(patient&&r.error==='no-speech'&&Date.now()-t0<8000){log('silent-restart');setTimeout(go,120);return;}
+    if(patient&&(r.error==='aborted'||r.error==='network')&&bad<3){bad++;log('sr-retry',{e:r.error,n:bad});setTimeout(go,350*bad);return;}
     listening=false;cb(r);
   });
   go();
