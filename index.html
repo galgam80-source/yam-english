@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="7.9";
+const VERSION="8.0";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -480,6 +480,20 @@ function flushLog(){
   try{fetch('/api/yamlog',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{});}catch(e){}
 }
 setInterval(flushLog,5000);
+/* מונע מהמסך לכבות בזמן משחק */
+let WL=null;
+async function keepAwake(){
+  try{
+    if(!('wakeLock' in navigator)||document.hidden||(WL&&!WL.released))return;
+    WL=await navigator.wakeLock.request('screen');
+    log('wake-on');
+    WL.addEventListener('release',()=>{log('wake-off');});
+  }catch(e){log('wake-fail',{m:String(e&&e.name)});}
+}
+['touchstart','click'].forEach(ev=>document.addEventListener(ev,keepAwake,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake();});
+keepAwake();
+setInterval(keepAwake,20000);
 try{log('boot',{nav:(performance.getEntriesByType('navigation')[0]||{}).type,v:VERSION});}catch(e){}
 ['gesturestart','gesturechange'].forEach(g=>document.addEventListener(g,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
