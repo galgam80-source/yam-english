@@ -124,7 +124,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="7.5";
+const VERSION="7.6";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -513,8 +513,9 @@ function listen(cb,patient,need){
     if(prefix&&r.error==='no-speech')r={alts:[prefix]};
     if(need&&r.alts&&merges<3&&Date.now()-t0<14000&&clean(r.alts[0]).length<need-1){
       merges++;prefix=r.alts[0];log('merge-restart',{p:prefix});setTimeout(go,150);return;}
-    if(patient&&r.error==='no-speech'&&Date.now()-t0<8000){log('silent-restart');setTimeout(go,120);return;}
-    if(patient&&(r.error==='aborted'||r.error==='network')&&bad<3){bad++;log('sr-retry',{e:r.error,n:bad});setTimeout(go,350*bad);return;}
+    if(patient&&r.error==='no-speech'&&Date.now()-t0<8000){log('silent-restart');setTimeout(go,450);return;}
+    if(patient&&(r.error==='aborted'||r.error==='network')&&bad<2&&Date.now()-t0<9000){bad++;log('sr-retry',{e:r.error,n:bad});setTimeout(go,700*bad);return;}
+    if(r.error==='aborted'||r.error==='network')r={error:'no-speech'};
     listening=false;cb(r);
   });
   go();
