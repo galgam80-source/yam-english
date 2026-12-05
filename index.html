@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b3c5d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Noto+Sans+Hebrew:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
+<style>html,body{overscroll-behavior:none;touch-action:pan-y;-webkit-text-size-adjust:100%}
+
 :root{--deep:#0b3c5d;--sea:#1b7f94;--foam:#d9f2f0;--sand:#f7e8c4;--coral:#ff6f59;--kelp:#2e9e6b;--ink:#10303f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -124,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="7.7";
+const VERSION="7.8";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -479,6 +480,10 @@ function flushLog(){
   try{fetch('/api/yamlog',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{});}catch(e){}
 }
 setInterval(flushLog,5000);
+try{log('boot',{nav:(performance.getEntriesByType('navigation')[0]||{}).type,v:VERSION});}catch(e){}
+['gesturestart','gesturechange'].forEach(g=>document.addEventListener(g,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLog();});
 window.addEventListener('error',e=>log('jserror',{m:String(e.message).slice(0,120)}));
 
