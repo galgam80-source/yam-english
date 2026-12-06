@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="8.8";
+const VERSION="8.9";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -579,6 +579,28 @@ async function askMic(){
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());log('mic-ok');MICPERM='granted';}
   catch(e){log('mic-fail',{m:String(e&&e.name)});MICPERM=(e&&e.name==='NotAllowedError')?'denied':MICPERM;}
 }
+async function micTest(){
+  const box=document.getElementById('mtbox');if(!box)return;
+  box.innerHTML='<div class="he">🎤 אמרי משהו בקול רם עכשיו (5 שניות)...</div><div style="height:22px;background:#ddd;border-radius:11px;overflow:hidden;margin:8px 0"><div id="mtbar" style="height:100%;width:0;background:#2e9e5b"></div></div><div id="mtres" class="he"></div>';
+  let peak=0,st=null,ctx=null;
+  try{
+    st=await navigator.mediaDevices.getUserMedia({audio:true});
+    ctx=new (window.AudioContext||window.webkitAudioContext)();const src=ctx.createMediaStreamSource(st);const an=ctx.createAnalyser();an.fftSize=512;src.connect(an);
+    const buf=new Uint8Array(an.fftSize);const t0=Date.now();
+    await new Promise(res=>{const tick=()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));peak=Math.max(peak,m);const b=document.getElementById('mtbar');if(b)b.style.width=Math.min(100,m*3)+'%';if(Date.now()-t0<5000)requestAnimationFrame(tick);else res();};tick();});
+  }catch(e){log('mt-fail',{m:String(e&&e.name)});box.innerHTML='<div class="he" style="color:#b00020">לא הצלחתי לפתוח את המיקרופון ('+(e&&e.name)+'). יש אפליקציה אחרת שמשתמשת בו, או שההרשאה חסומה.</div>';return;}
+  finally{try{st&&st.getTracks().forEach(t=>t.stop());ctx&&ctx.close();}catch(e){}}
+  log('mt-level',{peak});
+  const ok=peak>12;
+  document.getElementById('mtres').innerHTML=ok?'✅ המיקרופון של הטלפון קולט קול (רמה '+peak+'). בודקת עכשיו את זיהוי הדיבור...':'❌ המיקרופון לא קלט כמעט שום קול (רמה '+peak+'). כנראה אפליקציה אחרת תופסת אותו, שקט מדי, או שהמיקרופון מושתק בטלפון.';
+  if(!ok)return;
+  const SRx=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SRx){document.getElementById('mtres').innerHTML+='<br>❌ אין זיהוי דיבור בדפדפן.';return;}
+  const r=new SRx();r.lang='en-US';r.onresult=e=>{document.getElementById('mtres').innerHTML+='<br>✅ זיהוי דיבור עובד, שמעתי: '+e.results[0][0].transcript;log('mt-sr',{t:e.results[0][0].transcript});};
+  r.onerror=e=>{document.getElementById('mtres').innerHTML+='<br>❌ זיהוי הדיבור נכשל: '+e.error+'. כנראה שירות הדיבור של גוגל בטלפון (אפליקציית Google או Speech Services) כבוי או ישן.';log('mt-sr-err',{e:e.error});};
+  r.onend=()=>{};
+  document.getElementById('mtres').innerHTML+='<br>🎤 אמרי שוב מילה באנגלית...';
+  try{r.start();}catch(e){}
+}
 function micReady(){if(NOMIC)return true;let f=false;try{f=!!localStorage.getItem('yam_micok');}catch(e){}return MICPERM==='granted'||(f&&MICPERM!=='denied');}
 function showMicGate(next){
   let g=document.getElementById('micgate');
@@ -871,7 +893,7 @@ function dailyEnd(){
 function home(){INLESSON=false;setTimeout(checkVer,1500);
   speechSynthesis&&speechSynthesis.cancel();
   const p=loadP();
-  app.innerHTML=installBtn()+`<div style="text-align:center;padding:8px 0 0"><img src="icon-192.png" alt="" width="120" height="120" style="border-radius:26px;box-shadow:0 4px 14px rgba(11,60,93,.3)"></div>`+hdr('אנגלית עם ים',false)+`<div style="text-align:left;margin-bottom:8px"><button class="back" onclick="settings()">⚙️ הגדרות · רמה ${lvl()}</button></div>`+(MICPERM==='denied'?'<div class="card note" style="background:#ffe0e0">🎤 המיקרופון חסום בדפדפן. לחצו על הסמל שליד כתובת האתר ← הרשאות ← מיקרופון ← אפשר, ואז רעננו את הדף.</div>':'')+(lvl()==='3'?dailyBtn():'')+(()=>{
+  app.innerHTML=installBtn()+`<div style="text-align:center;padding:8px 0 0"><img src="icon-192.png" alt="" width="120" height="120" style="border-radius:26px;box-shadow:0 4px 14px rgba(11,60,93,.3)"></div>`+hdr('אנגלית עם ים',false)+`<div style="text-align:left;margin-bottom:8px"><button class="back" onclick="settings()">⚙️ הגדרות · רמה ${lvl()}</button></div>`+'<div class="card note"><button class="btn" onclick="micTest()">🔧 בדיקת מיקרופון</button><div id="mtbox"></div></div>'+(MICPERM==='denied'?'<div class="card note" style="background:#ffe0e0">🎤 המיקרופון חסום בדפדפן. לחצו על הסמל שליד כתובת האתר ← הרשאות ← מיקרופון ← אפשר, ואז רעננו את הדף.</div>':'')+(lvl()==='3'?dailyBtn():'')+(()=>{
     const row=i=>{const l=LESSONS[i],st=lessonStars(i),tot=lessonTot(i),dn=st>=tot;
       const mark=dn?'<span style="font-size:1.4rem">✅</span>':'';
       return `<button class="lesson" onclick="startLearn(${i})"><span class="ic">${l.icon}</span><span><b>שיעור ${i-layerStart(layerOf(i))+1}: ${l.title}</b><small>${'⭐'.repeat(st)}${'☆'.repeat(Math.max(0,tot-st))}</small></span>${mark}</button>`;};
