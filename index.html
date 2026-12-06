@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="8.4";
+const VERSION="8.5";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -570,6 +570,17 @@ function flushLog(){
   try{fetch('/api/yamlog',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{});}catch(e){}
 }
 setInterval(flushLog,5000);
+/* בדיקת הרשאת מיקרופון (פעם אחת, בנגיעה הראשונה) */
+let MICPERM='?',MICASKED=false;
+try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(q=>{MICPERM=q.state;log('mic-perm',{s:q.state});q.onchange=()=>{MICPERM=q.state;log('mic-perm',{s:q.state});};}).catch(()=>{});}catch(e){}
+async function askMic(){
+  if(MICASKED||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
+  MICASKED=true;
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());log('mic-ok');MICPERM='granted';}
+  catch(e){log('mic-fail',{m:String(e&&e.name)});MICPERM=(e&&e.name==='NotAllowedError')?'denied':MICPERM;}
+}
+document.addEventListener('click',askMic,{once:true,passive:true});
+document.addEventListener('touchend',askMic,{once:true,passive:true});
 /* מונע מהמסך לכבות בזמן משחק */
 let WL=null;
 async function keepAwake(){
@@ -836,7 +847,7 @@ function dailyEnd(){
 function home(){INLESSON=false;setTimeout(checkVer,1500);
   speechSynthesis&&speechSynthesis.cancel();
   const p=loadP();
-  app.innerHTML=installBtn()+`<div style="text-align:center;padding:8px 0 0"><img src="icon-192.png" alt="" width="120" height="120" style="border-radius:26px;box-shadow:0 4px 14px rgba(11,60,93,.3)"></div>`+hdr('אנגלית עם ים',false)+`<div style="text-align:left;margin-bottom:8px"><button class="back" onclick="settings()">⚙️ הגדרות · רמה ${lvl()}</button></div>`+(lvl()==='3'?dailyBtn():'')+(()=>{
+  app.innerHTML=installBtn()+`<div style="text-align:center;padding:8px 0 0"><img src="icon-192.png" alt="" width="120" height="120" style="border-radius:26px;box-shadow:0 4px 14px rgba(11,60,93,.3)"></div>`+hdr('אנגלית עם ים',false)+`<div style="text-align:left;margin-bottom:8px"><button class="back" onclick="settings()">⚙️ הגדרות · רמה ${lvl()}</button></div>`+(MICPERM==='denied'?'<div class="card note" style="background:#ffe0e0">🎤 המיקרופון חסום בדפדפן. לחצו על הסמל שליד כתובת האתר ← הרשאות ← מיקרופון ← אפשר, ואז רעננו את הדף.</div>':'')+(lvl()==='3'?dailyBtn():'')+(()=>{
     const row=i=>{const l=LESSONS[i],st=lessonStars(i),tot=lessonTot(i),dn=st>=tot;
       const mark=dn?'<span style="font-size:1.4rem">✅</span>':'';
       return `<button class="lesson" onclick="startLearn(${i})"><span class="ic">${l.icon}</span><span><b>שיעור ${i-layerStart(layerOf(i))+1}: ${l.title}</b><small>${'⭐'.repeat(st)}${'☆'.repeat(Math.max(0,tot-st))}</small></span>${mark}</button>`;};
