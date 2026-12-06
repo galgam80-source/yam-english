@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="8.5";
+const VERSION="8.6";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -626,6 +626,7 @@ function listenOnce(cb){
 let GEN=0,CURSR=null;
 function killListen(){GEN++;try{if(CURSR)CURSR.abort();}catch(e){}CURSR=null;listening=false;}
 function listen(cb,patient,need){
+  try{const h=document.getElementById('heard');if(h)h.textContent='';}catch(e){}
   const t0=Date.now();let bad=0,merges=0,prefix='';const gen=GEN;
   const go=()=>listenOnce(r=>{
     if(gen!==GEN)return;
@@ -934,7 +935,7 @@ function micWord(auto,go){
     if(r.unsupported)return;
     if(r.error){
       fb.className='fb bad';
-      document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
+      document.getElementById('heard').textContent='לא שמעתי קול';
       if(isPerm(r)){fb.textContent=micMsg(r);return;}
       L.att++;if(L.att>=3)return giveUpWord(w);
       fb.textContent='TRY AGAIN 🔁 לחצי על הכפתור, חכי לצפצוף ואמרי';
@@ -1064,7 +1065,7 @@ function micAsk(auto,go){
     if(r.unsupported)return;
     let ok=false;
     if(r.error){
-      document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
+      document.getElementById('heard').textContent='לא שמעתי קול';
       if(isPerm(r)){fb.className='fb bad';fb.textContent=micMsg(r);return;}
     }else{
       document.getElementById('heard').textContent='שמעתי: '+r.alts[0];
@@ -1135,7 +1136,7 @@ function micSay(auto,go){
     if(r.unsupported)return;
     if(r.error){
       fb.className='fb bad';
-      document.getElementById('heard').textContent='לא התקבל קול ('+r.error+')';
+      document.getElementById('heard').textContent='לא שמעתי קול';
       if(isPerm(r)){fb.textContent=micMsg(r);return;}
       L.satt++;
       if(L.satt>=3){drawSay('זה בסדר, ממשיכות הלאה.','bad');await speak(s.s.join(' '));await wait(1200);return nextSentence();}
