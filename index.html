@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="8.6";
+const VERSION="8.7";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -579,8 +579,27 @@ async function askMic(){
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());log('mic-ok');MICPERM='granted';}
   catch(e){log('mic-fail',{m:String(e&&e.name)});MICPERM=(e&&e.name==='NotAllowedError')?'denied':MICPERM;}
 }
-document.addEventListener('click',askMic,{once:true,passive:true});
-document.addEventListener('touchend',askMic,{once:true,passive:true});
+function micReady(){let f=false;try{f=!!localStorage.getItem('yam_micok');}catch(e){}return MICPERM==='granted'||(f&&MICPERM!=='denied');}
+function showMicGate(next){
+  let g=document.getElementById('micgate');
+  if(!g){g=document.createElement('div');g.id='micgate';
+    g.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,40,70,.94);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;text-align:center;font-family:inherit';
+    document.body.appendChild(g);}
+  const draw=denied=>{g.innerHTML=`<div style="background:#fff3dc;border-radius:26px;padding:22px 18px;max-width:380px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4)">
+   <div style="font-size:4rem">🎤</div>
+   <div style="font-size:1.6rem;font-weight:800;color:#0b3c5d;margin:6px 0">צריך לאפשר מיקרופון</div>
+   ${denied?`<div style="font-size:1.15rem;color:#b00020;font-weight:700;margin:8px 0">המיקרופון חסום בדפדפן.</div><div style="font-size:1.1rem;color:#0b3c5d;line-height:1.5">1. לחצי על הסמל שליד כתובת האתר למעלה (מנעול או הגדרות).<br>2. בחרי "הרשאות" ואז "מיקרופון".<br>3. בחרי "אפשר".<br>4. חזרי לכאן ולחצי על הכפתור.</div>`
+   :`<div style="font-size:1.15rem;color:#0b3c5d;line-height:1.5;margin:8px 0">כדי שהדולפין ישמע אותך, לחצי על הכפתור הגדול, ואז על <b>"אפשר"</b> (Allow) בחלון שיקפוץ.</div>`}
+   <button id="micgo" style="margin-top:12px;font-size:1.4rem;font-weight:800;padding:16px 24px;border:none;border-radius:20px;background:#e8503a;color:#fff;width:100%">🎤 ${denied?'ניסיתי, לבדוק שוב':'אפשרי מיקרופון'}</button></div>`;
+   document.getElementById('micgo').onclick=go;};
+  const go=async()=>{
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());
+      MICPERM='granted';try{localStorage.setItem('yam_micok','1');}catch(e){}log('mic-ok');
+      g.remove();if(next)next();}
+    catch(e){log('mic-fail',{m:String(e&&e.name)});MICPERM='denied';draw(true);}};
+  draw(MICPERM==='denied');
+}
+setTimeout(()=>{if(!micReady()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)showMicGate();},900);
 /* מונע מהמסך לכבות בזמן משחק */
 let WL=null;
 async function keepAwake(){
@@ -626,6 +645,7 @@ function listenOnce(cb){
 let GEN=0,CURSR=null;
 function killListen(){GEN++;try{if(CURSR)CURSR.abort();}catch(e){}CURSR=null;listening=false;}
 function listen(cb,patient,need){
+  if(!micReady()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){showMicGate(()=>listen(cb,patient,need));return;}
   try{const h=document.getElementById('heard');if(h)h.textContent='';}catch(e){}
   const t0=Date.now();let bad=0,merges=0,prefix='';const gen=GEN;
   const go=()=>listenOnce(r=>{
