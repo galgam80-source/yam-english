@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="8.7";
+const VERSION="8.8";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -579,7 +579,7 @@ async function askMic(){
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());log('mic-ok');MICPERM='granted';}
   catch(e){log('mic-fail',{m:String(e&&e.name)});MICPERM=(e&&e.name==='NotAllowedError')?'denied':MICPERM;}
 }
-function micReady(){let f=false;try{f=!!localStorage.getItem('yam_micok');}catch(e){}return MICPERM==='granted'||(f&&MICPERM!=='denied');}
+function micReady(){if(NOMIC)return true;let f=false;try{f=!!localStorage.getItem('yam_micok');}catch(e){}return MICPERM==='granted'||(f&&MICPERM!=='denied');}
 function showMicGate(next){
   let g=document.getElementById('micgate');
   if(!g){g=document.createElement('div');g.id='micgate';
@@ -590,8 +590,10 @@ function showMicGate(next){
    <div style="font-size:1.6rem;font-weight:800;color:#0b3c5d;margin:6px 0">צריך לאפשר מיקרופון</div>
    ${denied?`<div style="font-size:1.15rem;color:#b00020;font-weight:700;margin:8px 0">המיקרופון חסום בדפדפן.</div><div style="font-size:1.1rem;color:#0b3c5d;line-height:1.5">1. לחצי על הסמל שליד כתובת האתר למעלה (מנעול או הגדרות).<br>2. בחרי "הרשאות" ואז "מיקרופון".<br>3. בחרי "אפשר".<br>4. חזרי לכאן ולחצי על הכפתור.</div>`
    :`<div style="font-size:1.15rem;color:#0b3c5d;line-height:1.5;margin:8px 0">כדי שהדולפין ישמע אותך, לחצי על הכפתור הגדול, ואז על <b>"אפשר"</b> (Allow) בחלון שיקפוץ.</div>`}
-   <button id="micgo" style="margin-top:12px;font-size:1.4rem;font-weight:800;padding:16px 24px;border:none;border-radius:20px;background:#e8503a;color:#fff;width:100%">🎤 ${denied?'ניסיתי, לבדוק שוב':'אפשרי מיקרופון'}</button></div>`;
-   document.getElementById('micgo').onclick=go;};
+   <button id="micgo" style="margin-top:12px;font-size:1.4rem;font-weight:800;padding:16px 24px;border:none;border-radius:20px;background:#e8503a;color:#fff;width:100%">🎤 ${denied?'ניסיתי, לבדוק שוב':'אפשרי מיקרופון'}</button>
+   <button id="micskip" style="margin-top:10px;font-size:1.1rem;font-weight:700;padding:12px 18px;border:2px solid #0b3c5d;border-radius:16px;background:transparent;color:#0b3c5d;width:100%">לא מצליח, להמשיך בלי מיקרופון</button></div>`;
+   document.getElementById('micgo').onclick=go;
+   document.getElementById('micskip').onclick=()=>{try{localStorage.setItem('yam_nomic','1');}catch(e){}log('mic-skip');location.reload();};};
   const go=async()=>{
     try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());
       MICPERM='granted';try{localStorage.setItem('yam_micok','1');}catch(e){}log('mic-ok');
@@ -622,7 +624,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLog();
 window.addEventListener('error',e=>log('jserror',{m:String(e.message).slice(0,120)}));
 
 /* ---------- זיהוי דיבור ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let NOMIC=false;try{NOMIC=!!localStorage.getItem('yam_nomic');}catch(e){}
+const SR=NOMIC?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
 let listening=false;
 function listenOnce(cb){
   if(!SR){cb({unsupported:true});return;}
@@ -887,7 +890,7 @@ function home(){INLESSON=false;setTimeout(checkVer,1500);
       if(layer3Open()){for(let i=L2N;i<LESSONS.length;i++)h+=row(i);}
       else{h+=lockNote(3,`שכבה 3 נפתחת אחרי שממלאים את כל הכוכבים בכל ${L2N-L1N} השיעורים בשכבה 2 (${d2} מתוך ${L2N-L1N} שיעורים מלאים) וגם עוד סיבוב תרגול (${Math.min(drCount(),2)} מתוך 2). נושאים חדשים לגמרי!`);}
     }
-    return h;})()+(SR?'':'<div class="card note">הדפדפן הזה לא מזהה דיבור. כדאי לפתוח ב-Chrome.</div>');
+    return h;})()+(SR?'':(NOMIC?'<div class="card note">🎤 משחקים בלי מיקרופון: מדברים בקול ולוחצים "אמרתי!". <button class="btn" style="margin-top:8px" onclick="try{localStorage.removeItem(\'yam_nomic\');localStorage.removeItem(\'yam_micok\');}catch(e){}location.reload()">🎤 לנסות להפעיל מיקרופון</button></div>':'<div class="card note">הדפדפן הזה לא מזהה דיבור. כדאי לפתוח ב-Chrome.</div>'));
 }
 
 /* ---------- שלב 1: לומדים מילים ---------- */
