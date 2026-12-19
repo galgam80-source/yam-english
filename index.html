@@ -125,7 +125,7 @@ body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:linear
 <div id="app"></div>
 <div class="ver" id="ver"></div>
 <script>
-const VERSION="8.9";
+const VERSION="9.0";
 document.getElementById('ver').textContent='v'+VERSION;
 
 /* ---------- תוכן הלימוד (הטקסט העברי מנוקד) ---------- */
@@ -227,15 +227,15 @@ const LESSONS_KIDS=[
              {s:["It", "is", "yellow"],he:"זֶה צָהֹב",pic:"👉🟡"},
              {s:["It", "is", "black"],he:"זֶה שָׁחֹר",pic:"👉⚫"},
              {s:["It", "is", "white"],he:"זֶה לָבָן",pic:"👉⚪"}]},
- {title:"חַיּוֹת ב׳",icon:"🐦",
+ {title:"חַיּוֹת ב׳",icon:"🦆",
   words:[
-   {w:"bird",he:"צִפּוֹר",pic:"🐦",syl:"bird"},
+   {w:"duck",he:"בַּרְוָז",pic:"🦆",syl:"duck"},
    {w:"fish",he:"דָּג",pic:"🐟",syl:"fish"},
    {w:"big",he:"גָּדוֹל",pic:"🐘",syl:"big"},
    {w:"small",he:"קָטָן",pic:"🐭",syl:"small"}],
-  sentences:[{s:["I", "see", "a", "bird"],he:"אֲנִי רוֹאָה צִפּוֹר",pic:"🙋👀🐦"},
+  sentences:[{s:["I", "see", "a", "duck"],he:"אֲנִי רוֹאָה בַּרְוָז",pic:"🙋👀🦆"},
              {s:["I", "see", "a", "big", "fish"],he:"אֲנִי רוֹאָה דָּג גָּדוֹל",pic:"🙋👀🐟"},
-             {s:["I", "see", "a", "small", "bird"],he:"אֲנִי רוֹאָה צִפּוֹר קְטַנָּה",pic:"🙋👀🐦"}]},
+             {s:["I", "see", "a", "small", "duck"],he:"אֲנִי רוֹאָה בַּרְוָז קָטָן",pic:"🙋👀🦆"}]},
  {title:"מִשְׁפָּחָה ב׳",icon:"👵",
   words:[
    {w:"sister",he:"אָחוֹת",pic:"👧",syl:"sis-ter"},
@@ -493,7 +493,7 @@ const ALIKE={i:["eye","hi","aye","ay","i'm","1","ice","ai","high","hey","i i","m
  hungry:["angry","hungary","hunger","hungry's","hunry"],
  want:["won't","wont","what","wan","one","wand","wanted"],milk:["mill","mick","milks","melk","mil","milky"],cake:["cage","kate","take","cakes","kick","kay"],bread:["bred","bed","red","breed","brad"],
  green:["grin","greene","screen","grain","green's"],yellow:["hello","yell","jello","fellow","yellow's"],black:["block","back","blake","plaque","blank"],white:["wide","right","wait","why","height","night","bite"],
- bird:["bert","bed","burt","word","third","bud","birth","bird's"],fish:["fist","fit","fisher","vish","fish's"],big:["bag","beg","pig","bick","bigg"],small:["smell","mall","smile","smalls"],
+ duck:["dock","duke","doc","tuck","duck's","ducks","dug"],fish:["fist","fit","fisher","vish","fish's"],big:["bag","beg","pig","bick","bigg"],small:["smell","mall","smile","smalls"],
  sister:["system","sis","sisters","sister's","sitter"],brother:["brothers","bother","other","mother","bruder"],baby:["maybe","babe","babies","bebe","baby's"],grandma:["grandmother","grandmom","grandpa","grandma's","grand ma","gram","granma"],
  eyes:["ice","ayes","eye","size","guys","is"],ears:["years","ear","hers","as","yours","airs","here's"],feet:["fit","feat","feed","beat","fete","meet"],head:["had","hat","hid","hed","heck"],
  teacher:["teachers","teach","teacher's","pitcher","preacher"],chair:["share","cher","care","chairs","stare","there"],desk:["dust","disk","task","ask","dask"],school:["scool","skull","cool","schools"],
@@ -783,7 +783,7 @@ function migrateW(){
 const TR={i:"אַיי",like:"לַיְיק",apples:"אֶ-פְּלז",bananas:"בָּ-נֶ-נֶז",it:"אִט",is:"אִיז",red:"רֶד",blue:"בְּלוּ",see:"סִי",a:"אֶ",cat:"קֶט",dog:"דּוֹג",cats:"קֶטס",dogs:"דּוֹגז",
  mom:"מָם",dad:"דֶּד",my:"מַיי",love:"לַב",have:"הֶב",hand:"הֶנד",nose:"נוֹז",leg:"לֶג",cup:"קָפּ",ten:"טֶן",nine:"נַיְין",mouth:"מַאוּת׳",this:"דִּס",book:"בּוּק",pen:"פֶּן",bag:"בֶּג",
  one:"וָאן",two:"טוּ",three:"ת׳רִי",four:"פוֹר",can:"קֶן",run:"רָאן",jump:"גָ׳מפּ",eat:"אִיט",am:"אֶם",happy:"הֶ-פִּי",sad:"סֶד",hungry:"הָנְ-גְרִי",
- want:"ווֹנט",milk:"מִילק",cake:"קֵייק",bread:"בְּרֶד",green:"גְּרִין",yellow:"יֶ-לוֹ",black:"בְּלֶק",white:"וַיְיט",bird:"בֶּרד",fish:"פִישׁ",big:"בִּג",small:"סְמוֹל",
+ want:"ווֹנט",milk:"מִילק",cake:"קֵייק",bread:"בְּרֶד",green:"גְּרִין",yellow:"יֶ-לוֹ",black:"בְּלֶק",white:"וַיְיט",duck:"דַּאק",fish:"פִישׁ",big:"בִּג",small:"סְמוֹל",
  sister:"סִס-טֶר",brother:"בְּרָא-דֶר",baby:"בֵּי-בִּי",grandma:"גְרֶנְ-מָה",eyes:"אַיְיז",ears:"אִירז",feet:"פִיט",head:"הֶד",
  teacher:"טִי-צ׳ֶר",chair:"צ׳ֶר",desk:"דֶסק",school:"סְקוּל",five:"פַיְיב",six:"סִיקס",seven:"סֶ-בֶן",eight:"אֵיט",sit:"סִט",sing:"סִינג",dance:"דֶנס",play:"פְּלֵי",
  tired:"טַיְירד",angry:"אֶנְ-גְרִי",scared:"סְקֶרד",cold:"קוֹלד"};
